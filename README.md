@@ -4,7 +4,7 @@ The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any p
 
 - **[SPEC.md](SPEC.md)**: the spec, version 1.
 - **[schemas/](schemas/)**: JSON Schema (2020-12) for the definition served at `/.well-known/waypoint`, every API response, and trust lists.
-- **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, GitHub, Google Drive, Surge, this computer), API responses and a signed trust list.
+- **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, Surge through HAX's bridge, GitHub, Google Drive, this computer), API responses and a signed trust list.
 - **[tests/invalid/](tests/invalid/)**: definitions and responses the schemas must reject.
 
 ## The short version
@@ -15,7 +15,7 @@ A Waypoint declares what it can do, and HAX shows that as a row of capability ic
 | -------------------- | ------- | ------------------- | ---------------- |
 | GitHub               | Yes     | Yes, with history   | Yes, on Pages    |
 | Google Drive         | Yes     | Yes, with versions  | No               |
-| Surge                | Token   | No                  | Yes              |
+| Surge (bridged)      | Yes     | No                  | Yes              |
 | This computer        | No      | Yes                 | No               |
 | A hosted HAXcms      | Yes     | Yes, with history   | Yes, live code   |
 | A campus static host | Yes     | No                  | Yes              |
