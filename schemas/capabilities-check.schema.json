@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/capabilities-check.schema.json",
+  "title": "Capabilities check response",
+  "description": "What a signed-in account can do now, from GET connect.capabilities. Fields given here replace the definition's baseline for this account; fields left out keep it.",
+  "type": "object",
+  "required": ["tier", "limits"],
+  "additionalProperties": false,
+  "properties": {
+    "tier": { "type": ["string", "null"], "maxLength": 60 },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "siteBytes": { "$ref": "#/$defs/count" },
+        "fileBytes": { "$ref": "#/$defs/count" },
+        "pages": { "$ref": "#/$defs/count" },
+        "sites": { "$ref": "#/$defs/count" },
+        "sitesUsed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "capabilities": {
+      "description": "Capability entries shaped as in the definition.",
+      "$ref": "waypoint.schema.json#/$defs/accountCapabilities"
+    }
+  },
+  "$defs": {
+    "count": { "type": ["integer", "null"], "minimum": 0 }
+  }
+}

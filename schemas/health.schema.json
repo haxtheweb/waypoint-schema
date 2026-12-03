@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/health.schema.json",
+  "title": "Health response",
+  "description": "GET status.health. The HTTP status is what counts: 200 is up, anything else is down. The body says why.",
+  "type": "object",
+  "required": ["ok"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "type": "boolean" },
+    "message": { "type": "string", "maxLength": 280 }
+  }
+}

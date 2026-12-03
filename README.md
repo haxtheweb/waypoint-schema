@@ -1,0 +1,53 @@
+# waypoint-schema
+
+The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any place a HAX site can go: somewhere that signs people in, stores a copy, or publishes the site live. GitHub, Google Drive, Surge, a HAXcms install, a campus host and "this computer" are all Waypoints. With this spec anyone can run their own, and any HAX can connect to it.
+
+- **[SPEC.md](SPEC.md)**: the spec, version 1.
+- **[schemas/](schemas/)**: JSON Schema (2020-12) for the definition served at `/.well-known/waypoint`, every API response, and trust lists.
+- **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, GitHub, Google Drive, Surge, this computer), API responses and a signed trust list.
+- **[tests/invalid/](tests/invalid/)**: definitions and responses the schemas must reject.
+
+## The short version
+
+A Waypoint declares what it can do, and HAX shows that as a row of capability icons when someone picks where to send a site:
+
+| Waypoint             | Sign in | Store a copy (beam) | Publish (launch) |
+| -------------------- | ------- | ------------------- | ---------------- |
+| GitHub               | Yes     | Yes, with history   | Yes, on Pages    |
+| Google Drive         | Yes     | Yes, with versions  | No               |
+| Surge                | Token   | No                  | Yes              |
+| This computer        | No      | Yes                 | No               |
+| A hosted HAXcms      | Yes     | Yes, with history   | Yes, live code   |
+| A campus static host | Yes     | No                  | Yes              |
+
+It also declares how a site gets its address, who can take it down, its limits (checked live per account after sign-in), where it stores data, whether it tracks visitors, its cost level and a health check. Trust lists, signed by hax.cloud or by an organization, say which Waypoints are certified.
+
+People don't need to see the word "Waypoint": they pick a destination under "Publish to" and press **Launch**.
+
+## Check a definition
+
+```bash
+npm install
+npm test
+```
+
+`npm test` validates every example and checks every trust-list signature, and makes sure everything in `tests/invalid/` is rejected. To check your own definition, add it to `examples/definitions/` in a branch, or compile `schemas/waypoint.schema.json` with any JSON Schema 2020-12 validator.
+
+## Sign a trust list
+
+```bash
+openssl genpkey -algorithm ed25519 -out key.pem
+node scripts/sign-trust-list.mjs my-list.json key.pem sites.example.edu=path/to/definition.json
+```
+
+This sets the publisher key, refreshes each named entry's hash and signs the list. Keep `key.pem` out of the repository. The example list in `examples/trust-lists/` was signed with a throwaway key.
+
+## Related
+
+- Design and decisions: https://github.com/haxtheweb/issues/issues/3422
+- Waypoint services in the browser (Box, Google Drive, GitLab, AT Protocol): https://github.com/haxtheweb/issues/issues/3359
+- Plugin spec (Kits are plugins of `kind: pack`): https://github.com/haxtheweb/haxcms-plugins
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

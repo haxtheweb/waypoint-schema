@@ -1,0 +1,7 @@
+{
+  "job": {
+    "id": "abc",
+    "kind": "broadcast",
+    "status": "working"
+  }
+}

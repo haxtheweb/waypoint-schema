@@ -1,0 +1,17 @@
+{
+  "job": {
+    "id": "a1b2c3d4e5f6",
+    "kind": "broadcast",
+    "site": "my-course",
+    "state": "done",
+    "step": null,
+    "progress": ["Checking and sanitizing the upload", "Building", "Live"],
+    "result": {
+      "site": "my-course",
+      "url": "https://my-course.sites.example.edu/",
+      "release": "26.12.0",
+      "live": true
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/account.schema.json",
+  "title": "Account response",
+  "description": "GET connect.account: the signed-in account's sites on this Waypoint. Hosts return only what the dialog needs to show; an email address is not required.",
+  "type": "object",
+  "required": ["account"],
+  "additionalProperties": false,
+  "properties": {
+    "account": {
+      "type": "object",
+      "required": ["sites"],
+      "additionalProperties": false,
+      "properties": {
+        "displayName": { "type": ["string", "null"], "maxLength": 120 },
+        "namespace": {
+          "description": "The account's own scope, for namespaced-name addresses.",
+          "type": ["string", "null"]
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "status": {
+                "enum": ["reserved", "stored", "live", "private", "taken-down"]
+              },
+              "url": { "type": ["string", "null"], "format": "uri" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

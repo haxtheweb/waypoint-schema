@@ -1,0 +1,13 @@
+{
+  "account": {
+    "displayName": "Sample Person",
+    "namespace": null,
+    "sites": [
+      {
+        "name": "my-course",
+        "status": "live",
+        "url": "https://my-course.sites.example.edu/"
+      }
+    ]
+  }
+}

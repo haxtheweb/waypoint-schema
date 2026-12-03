@@ -1,0 +1,77 @@
+{
+  "$schema": "../../schemas/waypoint.schema.json",
+  "waypoint": 1,
+  "kind": "native",
+  "identity": {
+    "name": "HAX Lite",
+    "machineName": "lite.example.org",
+    "description": "A hosted HAXcms. Beam a site in to keep editing it there, or launch it with plugins running live.",
+    "icon": null,
+    "owner": "Example Org",
+    "author": "HAXTheWeb",
+    "url": "https://lite.example.org/",
+    "terms": "https://lite.example.org/terms",
+    "privacy": "https://lite.example.org/privacy",
+    "plans": null
+  },
+  "capabilities": {
+    "authenticate": {
+      "available": true,
+      "methods": ["oauth2-pkce"]
+    },
+    "beam": {
+      "available": true,
+      "versioned": true
+    },
+    "broadcast": {
+      "available": true
+    },
+    "preview": {
+      "available": false
+    },
+    "privateBroadcast": {
+      "available": true,
+      "methods": ["identity-provider"]
+    },
+    "liveRuntime": {
+      "available": true,
+      "runtimes": ["nodejs"]
+    },
+    "addresses": {
+      "modes": ["namespaced-name"]
+    },
+    "takeDown": {
+      "level": "self-serve"
+    }
+  },
+  "limits": {
+    "tier": null,
+    "siteBytes": 104857600,
+    "fileBytes": 26214400,
+    "pages": null,
+    "sites": 5
+  },
+  "dataLocation": ["US"],
+  "visitorTracking": {
+    "tracks": false
+  },
+  "cost": "free",
+  "status": {
+    "health": "https://lite.example.org/healthz",
+    "page": "https://status.example.org/"
+  },
+  "connect": {
+    "authorize": "https://lite.example.org/connect/authorize",
+    "token": "https://lite.example.org/connect/token",
+    "capabilities": "https://lite.example.org/api/v1/account/capabilities",
+    "account": "https://lite.example.org/api/v1/account",
+    "sites": "https://lite.example.org/api/v1/account/sites"
+  },
+  "endpoints": {
+    "site": "https://lite.example.org/api/v1/sites/{name}",
+    "beams": "https://lite.example.org/api/v1/sites/{name}/beams",
+    "broadcast": "https://lite.example.org/api/v1/sites/{name}/broadcast",
+    "jobs": "https://lite.example.org/api/v1/jobs/{id}",
+    "cancel": "https://lite.example.org/api/v1/jobs/{id}/cancel"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/site.schema.json",
+  "title": "Site response",
+  "description": "GET endpoints.site: a site's state and address on this Waypoint.",
+  "type": "object",
+  "required": ["site"],
+  "additionalProperties": false,
+  "properties": {
+    "site": {
+      "type": "object",
+      "required": ["name", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+        },
+        "status": {
+          "enum": ["reserved", "stored", "live", "private", "taken-down"]
+        },
+        "url": { "type": ["string", "null"], "format": "uri" },
+        "updated": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

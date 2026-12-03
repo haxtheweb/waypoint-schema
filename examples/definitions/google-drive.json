@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/waypoint.schema.json",
+  "waypoint": 1,
+  "kind": "adapter",
+  "adapter": "google-drive",
+  "identity": {
+    "name": "Google Drive",
+    "machineName": "google-drive",
+    "description": "Keep a copy of the site in your Drive to pick up later. Drive stores sites; it doesn't publish them.",
+    "icon": null,
+    "owner": "Google LLC",
+    "author": "HAXTheWeb",
+    "url": "https://drive.google.com/",
+    "terms": "https://policies.google.com/terms",
+    "privacy": "https://policies.google.com/privacy",
+    "plans": "https://one.google.com/about/plans"
+  },
+  "capabilities": {
+    "authenticate": { "available": true, "methods": ["provider"] },
+    "beam": { "available": true, "versioned": true },
+    "broadcast": { "available": false }
+  },
+  "dataLocation": ["unknown"],
+  "visitorTracking": { "tracks": false },
+  "cost": "free-with-upgrades"
+}

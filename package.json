@@ -1,0 +1,25 @@
+{
+  "name": "@haxtheweb/waypoint-schema",
+  "version": "0.1.0",
+  "description": "Waypoint spec: JSON schemas and examples for places HAX sites are stored and launched",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haxtheweb/waypoint-schema.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node scripts/validate.mjs",
+    "lint": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "prettier": "^3.6.2"
+  }
+}
