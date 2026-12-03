@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/waypoint.schema.json",
+  "waypoint": 1,
+  "kind": "adapter",
+  "adapter": "github",
+  "identity": {
+    "name": "GitHub",
+    "machineName": "github",
+    "description": "Store the site in a repository with full history, and launch it on GitHub Pages.",
+    "icon": null,
+    "owner": "GitHub, Inc.",
+    "author": "HAXTheWeb",
+    "url": "https://github.com/",
+    "terms": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "privacy": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    "plans": "https://github.com/pricing"
+  },
+  "capabilities": {
+    "authenticate": {
+      "available": true,
+      "methods": ["provider"]
+    },
+    "beam": {
+      "available": true,
+      "versioned": true
+    },
+    "broadcast": {
+      "available": true
+    },
+    "preview": {
+      "available": false
+    },
+    "privateBroadcast": {
+      "available": false
+    },
+    "liveRuntime": {
+      "available": false
+    },
+    "addresses": {
+      "modes": ["generated", "own-domain"]
+    },
+    "takeDown": {
+      "level": "self-serve"
+    }
+  },
+  "limits": {
+    "tier": null,
+    "siteBytes": 1073741824,
+    "fileBytes": 104857600,
+    "pages": null,
+    "sites": null
+  },
+  "dataLocation": ["US"],
+  "visitorTracking": {
+    "tracks": false
+  },
+  "cost": "free-with-upgrades",
+  "endpoints": {
+    "site": "https://x.example/{name}",
+    "jobs": "https://x.example/{id}"
+  }
+}

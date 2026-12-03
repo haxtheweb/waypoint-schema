@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/job.schema.json",
+  "title": "Job response",
+  "description": "Long-running work (reserving a name, storing a copy, launching, taking down). Returned with 202 when the work starts and from GET endpoints.jobs until it ends.",
+  "type": "object",
+  "required": ["job"],
+  "additionalProperties": false,
+  "properties": {
+    "job": {
+      "type": "object",
+      "required": ["id", "kind", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        },
+        "kind": {
+          "enum": ["reserve", "beam", "broadcast", "preview", "take-down"]
+        },
+        "site": {
+          "type": ["string", "null"]
+        },
+        "state": {
+          "enum": ["queued", "working", "done", "failed", "cancelled"]
+        },
+        "step": {
+          "description": "Plain-language line for what the host is doing now.",
+          "type": ["string", "null"],
+          "maxLength": 140
+        },
+        "progress": {
+          "description": "Steps finished or under way, oldest first.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 140
+          }
+        },
+        "result": {
+          "description": "Set when state is done.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "site": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "beam": {
+              "type": "string"
+            },
+            "release": {
+              "type": "string"
+            },
+            "live": {
+              "type": "boolean"
+            }
+          }
+        },
+        "error": {
+          "description": "Plain-language reason, set when state is failed.",
+          "type": ["string", "null"],
+          "maxLength": 500
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "failed"
+              }
+            },
+            "required": ["state"]
+          },
+          "then": {
+            "required": ["error"],
+            "properties": {
+              "error": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "done"
+              }
+            },
+            "required": ["state"]
+          },
+          "then": {
+            "required": ["result"],
+            "properties": {
+              "result": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "job": {
+    "id": "a1b2c3d4e5f6",
+    "kind": "broadcast",
+    "site": "my-course",
+    "state": "working",
+    "step": "Building",
+    "progress": ["Checking and sanitizing the upload", "Building"],
+    "result": null,
+    "error": null
+  }
+}

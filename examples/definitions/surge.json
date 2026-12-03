@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schemas/waypoint.schema.json",
+  "waypoint": 1,
+  "kind": "adapter",
+  "adapter": "surge",
+  "identity": {
+    "name": "Surge",
+    "machineName": "surge",
+    "description": "Launch a static copy of the site at a name you pick on surge.sh, or on your own domain.",
+    "icon": null,
+    "owner": "Surge",
+    "author": "HAXTheWeb",
+    "url": "https://surge.sh/",
+    "terms": null,
+    "privacy": null,
+    "plans": "https://surge.sh/docs/platform/plans"
+  },
+  "capabilities": {
+    "authenticate": {
+      "available": true,
+      "methods": ["token"]
+    },
+    "beam": {
+      "available": false
+    },
+    "broadcast": {
+      "available": true
+    },
+    "preview": {
+      "available": false
+    },
+    "privateBroadcast": {
+      "available": false
+    },
+    "liveRuntime": {
+      "available": false
+    },
+    "addresses": {
+      "modes": ["requested-name", "own-domain"]
+    },
+    "takeDown": {
+      "level": "self-serve"
+    }
+  },
+  "dataLocation": ["unknown"],
+  "visitorTracking": {
+    "tracks": false
+  },
+  "cost": "free-with-upgrades"
+}

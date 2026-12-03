@@ -1,0 +1,17 @@
+{
+  "beams": [
+    {
+      "id": "2026-12-03T20-15-00Z",
+      "created": "2026-12-03T20:15:00Z",
+      "bytes": 4823311,
+      "live": true
+    },
+    {
+      "id": "2026-12-01T14-02-11Z",
+      "created": "2026-12-01T14:02:11Z",
+      "bytes": 4710023,
+      "live": false,
+      "note": "Before the unit 3 rewrite"
+    }
+  ]
+}

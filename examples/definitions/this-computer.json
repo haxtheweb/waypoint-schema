@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schemas/waypoint.schema.json",
+  "waypoint": 1,
+  "kind": "adapter",
+  "adapter": "device",
+  "identity": {
+    "name": "This computer",
+    "machineName": "device",
+    "description": "Save the site to a folder on this computer and open it again later.",
+    "icon": null,
+    "owner": "You",
+    "author": "HAXTheWeb",
+    "url": null,
+    "terms": null,
+    "privacy": null,
+    "plans": null
+  },
+  "capabilities": {
+    "authenticate": { "available": false },
+    "beam": { "available": true, "versioned": false },
+    "broadcast": { "available": false }
+  },
+  "dataLocation": ["device"],
+  "visitorTracking": { "tracks": false },
+  "cost": "free"
+}

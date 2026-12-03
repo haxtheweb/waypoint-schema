@@ -1,0 +1,8 @@
+{
+  "job": {
+    "id": "abc",
+    "kind": "broadcast",
+    "state": "failed",
+    "error": null
+  }
+}

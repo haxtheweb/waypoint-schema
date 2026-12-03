@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/beams.schema.json",
+  "title": "Stored copies response",
+  "description": "GET endpoints.beams: the copies of a site this Waypoint holds, newest first. Each can be pulled back with GET endpoints.beam.",
+  "type": "object",
+  "required": ["beams"],
+  "additionalProperties": false,
+  "properties": {
+    "beams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "created"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" },
+          "created": { "type": "string", "format": "date-time" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "live": { "type": "boolean" },
+          "note": { "type": "string", "maxLength": 280 }
+        }
+      }
+    }
+  }
+}

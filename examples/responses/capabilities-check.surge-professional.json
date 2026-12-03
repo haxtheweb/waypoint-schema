@@ -1,0 +1,7 @@
+{
+  "tier": "Professional",
+  "limits": {},
+  "capabilities": {
+    "privateBroadcast": { "available": true, "methods": ["password"] }
+  }
+}

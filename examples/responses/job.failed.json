@@ -1,0 +1,12 @@
+{
+  "job": {
+    "id": "f6e5d4c3b2a1",
+    "kind": "reserve",
+    "site": "my-course",
+    "state": "failed",
+    "step": null,
+    "progress": [],
+    "result": null,
+    "error": "Your account already has 2 sites, which is the limit here. Remove one to add another"
+  }
+}
