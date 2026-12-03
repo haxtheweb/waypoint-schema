@@ -1,11 +1,10 @@
 {
   "$schema": "../../schemas/waypoint.schema.json",
   "waypoint": 1,
-  "kind": "adapter",
-  "adapter": "surge",
+  "kind": "native",
   "identity": {
     "name": "Surge",
-    "machineName": "surge",
+    "machineName": "surge.sh",
     "description": "Launch a static copy of the site at a name you pick on surge.sh, or on your own domain.",
     "icon": null,
     "owner": "Surge",
@@ -15,10 +14,15 @@
     "privacy": null,
     "plans": "https://surge.sh/docs/platform/plans"
   },
+  "bridge": {
+    "operator": "HAXTheWeb",
+    "url": "https://browser.hax.cloud/",
+    "privacy": null
+  },
   "capabilities": {
     "authenticate": {
       "available": true,
-      "methods": ["token"]
+      "methods": ["oauth2-pkce"]
     },
     "beam": {
       "available": false
@@ -42,9 +46,31 @@
       "level": "self-serve"
     }
   },
+  "limits": {
+    "tier": "Free",
+    "siteBytes": 4194304,
+    "fileBytes": null,
+    "pages": null,
+    "sites": null
+  },
   "dataLocation": ["unknown"],
   "visitorTracking": {
     "tracks": false
   },
-  "cost": "free-with-upgrades"
+  "cost": "free-with-upgrades",
+  "status": {
+    "health": "https://browser.hax.cloud/api/waypoints/surge/health",
+    "page": null
+  },
+  "connect": {
+    "authorize": "https://browser.hax.cloud/api/waypoints/surge/connect/authorize",
+    "token": "https://browser.hax.cloud/api/waypoints/surge/connect/token",
+    "capabilities": "https://browser.hax.cloud/api/waypoints/surge/account/capabilities",
+    "account": "https://browser.hax.cloud/api/waypoints/surge/account"
+  },
+  "endpoints": {
+    "site": "https://browser.hax.cloud/api/waypoints/surge/sites/{name}",
+    "broadcast": "https://browser.hax.cloud/api/waypoints/surge/sites/{name}/broadcast",
+    "jobs": "https://browser.hax.cloud/api/waypoints/surge/jobs/{id}"
+  }
 }

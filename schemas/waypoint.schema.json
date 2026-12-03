@@ -34,6 +34,24 @@
     "identity": {
       "$ref": "#/$defs/identity"
     },
+    "bridge": {
+      "description": "Set when calls to this Waypoint pass through a relay run by someone other than the owner, such as HAX's own bridge to Surge. People are shown who runs it.",
+      "type": "object",
+      "required": ["operator"],
+      "additionalProperties": false,
+      "properties": {
+        "operator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "$ref": "#/$defs/urlOrNull"
+        },
+        "privacy": {
+          "$ref": "#/$defs/urlOrNull"
+        }
+      }
+    },
     "capabilities": {
       "$ref": "#/$defs/capabilities"
     },
@@ -127,6 +145,9 @@
             },
             {
               "required": ["connect"]
+            },
+            {
+              "required": ["bridge"]
             }
           ]
         }
