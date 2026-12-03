@@ -42,6 +42,14 @@ node scripts/sign-trust-list.mjs my-list.json key.pem sites.example.edu=path/to/
 
 This sets the publisher key, refreshes each named entry's hash and signs the list. Keep `key.pem` out of the repository. The example list in `examples/trust-lists/` was signed with a throwaway key.
 
+## Install and releases
+
+```bash
+npm install @haxtheweb/waypoint-schema
+```
+
+The package carries the schemas in `schemas/`, the examples in `examples/`, SPEC.md, and `scripts/canonical.mjs` for checking a definition's hash against a trust list. It is versioned with the rest of the HAX ecosystem and published by the ubiquity release (`scripts/ubiquity-push.sh` in [haxtheweb/webcomponents](https://github.com/haxtheweb/webcomponents)), which runs `commit-and-tag-version --release-as <ecosystem version>`, pushes the tag and runs `npm publish`. To cut a release of just this package, run `npm run release`.
+
 ## Related
 
 - Design and decisions: https://github.com/haxtheweb/issues/issues/3422
