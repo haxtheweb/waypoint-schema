@@ -24,6 +24,7 @@
     "addresses": { "modes": ["requested-name", "own-domain"] },
     "takeDown": { "level": "self-serve" }
   },
+  "build": { "isolated": true },
   "limits": {
     "tier": null,
     "siteBytes": 52428800,

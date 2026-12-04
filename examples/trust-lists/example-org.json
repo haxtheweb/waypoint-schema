@@ -5,7 +5,7 @@
     "name": "Example Organization",
     "machineName": "example.org",
     "url": "https://example.org/",
-    "key": "cJWXmG3iOKW1snM9uvtv0gzbfwlCrCMwEVvFRWaJUpU"
+    "key": "AiNwhuPy8BA5SGC6qao3zmXWnnCaRGMwT2d8X7_XtJM"
   },
   "issued": "2026-12-03T00:00:00Z",
   "expires": "2027-12-03T00:00:00Z",
@@ -13,13 +13,13 @@
     {
       "machineName": "sites.example.edu",
       "definition": "https://sites.example.edu/.well-known/waypoint.json",
-      "sha256": "f93b1c987d56710ace778b4f573a65565c0101e4279f7bd5b0e17429e8eef30f"
+      "sha256": "a9ee43d5a0901fef67a645fee159809b4c6ec731783a22b002b65c1fd199695a"
     },
     {
       "machineName": "lite.example.org",
       "definition": "https://lite.example.org/.well-known/waypoint.json",
-      "sha256": "1b5ea2972eabe4f4fd7649696cef4a5bdc0a37934248ea6555c261da62d94a40"
+      "sha256": "1bc08aec2c34ddef31b5997d4953db4134c4552123d76dbf804be7a43ece57a5"
     }
   ],
-  "signature": "A1UPFC1v6kbGzUUiqTtlLwbrzCB8KQUbykmIqqn2EzjjqLemsQVqp0uryCbYwZ7ps0fYTJHwYVSwbZfXFlWSAA"
+  "signature": "hFPrse_RWvkgYAPfB9OQeYZZ6obdsApQumhm8EpP4iDCu3ZcBWpoxp994jtuZ8WBGeZnk5c4BejN45DA98s-Aw"
 }

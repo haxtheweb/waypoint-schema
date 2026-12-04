@@ -24,6 +24,7 @@
     "addresses": { "modes": ["namespaced-name"] },
     "takeDown": { "level": "self-serve" }
   },
+  "build": { "isolated": false },
   "limits": {
     "tier": null,
     "siteBytes": 104857600,
