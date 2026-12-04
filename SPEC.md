@@ -39,7 +39,7 @@ Every Waypoint has one definition, validated by [`schemas/waypoint.schema.json`]
 | `cost`            | Yes                       | `free`, `free-with-upgrades` or `paid`. Never a price.                                                                                                                                                         |
 | `status`          | Native                    | `health` (URL, required) and `page` (status page URL or null).                                                                                                                                                 |
 | `connect`         | Native with OAuth sign-in | `authorize`, `token`, `capabilities` (required), `account`, `sites`.                                                                                                                                           |
-| `endpoints`       | Native                    | `site`, `jobs` (required); `beams`, `beam`, `broadcast`, `cancel` as capabilities need them. Templates may use `{name}`, `{id}` and `{beam}`.                                                                  |
+| `endpoints`       | Native                    | `site`, `jobs` (required); `beams`, `beam`, `broadcast`, `preview`, `cancel` as capabilities need them. Templates may use `{name}`, `{id}` and `{beam}`.                                                       |
 
 A native Waypoint **must** serve its definition over https. A host that is one Waypoint serves it at `/.well-known/waypoint.json`; a bridge serving several serves each at its own address (for example `/api/waypoints/surge`). Definitions are served (plain http only on `localhost`, `127.0.0.1` or `*.localhost`), as `application/json`, with `Access-Control-Allow-Origin: *`. The `.json` on the well-known address is deliberate: static hosts such as GitHub Pages pick the content type from the extension and can't set headers, so a definition with no extension would be served as a download. Every URL in `connect`, `status` and `endpoints` **must** be on the same origin as the definition, so a definition can't send a person's site or sign-in somewhere else.
 
@@ -63,6 +63,7 @@ Rules:
 - **Beam means pull-back.** A Waypoint that declares `beam` **must** be able to hand any stored copy back to a Workbench. Retrieving is not a separate capability. A host that keeps what it built from only for its own rollback, and can't return it, declares `beam: { "available": false }`; with `broadcast` available it is a valid launch-only Waypoint.
 - **Importing from a public URL is an import, not a Waypoint capability.**
 - **Launching needs an address and a take-down level.** When `broadcast` is available, `addresses` and `takeDown` are required. When it isn't, `addresses`, `takeDown`, and an available `preview`, `privateBroadcast` or `liveRuntime` **must not** be declared.
+- **Preview has its own endpoint.** When `preview` is available, `endpoints.preview` is required; when it isn't, it **must not** be listed.
 - **Live runtime names its runtimes.** A Workbench **must not** send a site whose plugins need a runtime the Waypoint doesn't list. A Waypoint with `liveRuntime` is in the higher security tier: it runs code that came with the site.
 - **Everyday staging is a shared Workbench,** a private space where a group works on a site before launching it. `preview` is only for hosts that can't be represented by a Workbench.
 
@@ -145,11 +146,13 @@ OAuth 2.0 authorization code with PKCE (`S256`), as a public client with no secr
 | `GET endpoints.beams`      |                                                                 | [stored copies](schemas/beams.schema.json), newest first                |
 | `GET endpoints.beam`       |                                                                 | The stored copy as a site archive                                       |
 | `POST endpoints.broadcast` | A site archive, or `{ "beam": "<id>" }` to launch a stored copy | 202 and a job of kind `broadcast`; its result has the site's `url`      |
+| `POST endpoints.preview`   | An archive, or `{ "beam": "<id>" }` for a stored copy           | 202 and a job of kind `preview`; its result has `url` and `expires`     |
 | `GET endpoints.jobs`       |                                                                 | The job                                                                 |
 | `POST endpoints.cancel`    |                                                                 | The job, `cancelled` once it stops                                      |
 
 - A **site archive** is a gzip-compressed tar (`Content-Type: application/gzip`) of a HAX site folder, with `site.json` at its root.
 - `POST` calls that send a site **should** carry an `Idempotency-Key` header; a host **must** treat a repeated key for the same account as the same request.
+- A **preview** address is private: the host **must not** list it or let it be indexed, and it stops working at `expires`. It either carries an unguessable part or needs the person's sign-in. A preview never changes what is live.
 - **Jobs** move through `queued`, `working`, then `done`, `failed` or `cancelled`. `step` is a plain-language line for what the host is doing now and `progress` lists the steps so far. A `failed` job has an `error` a person can read; a `done` job has a `result`.
 
 ## Security invariants

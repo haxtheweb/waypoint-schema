@@ -1,0 +1,22 @@
+{
+  "job": {
+    "id": "p9q8r7s6t5u4",
+    "kind": "preview",
+    "site": "intro-lab",
+    "state": "done",
+    "step": null,
+    "progress": [
+      "Checking and sanitizing the upload",
+      "Building",
+      "Preview ready"
+    ],
+    "result": {
+      "site": "intro-lab",
+      "url": "https://intro-lab.preview.labs.example.edu/?k=4f9a1c7e2b",
+      "release": "26.12.0",
+      "expires": "2026-12-05T17:00:00Z",
+      "live": false
+    },
+    "error": null
+  }
+}

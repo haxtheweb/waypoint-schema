@@ -1,0 +1,74 @@
+{
+  "$schema": "../../schemas/waypoint.schema.json",
+  "waypoint": 1,
+  "kind": "native",
+  "identity": {
+    "name": "Sample Lab Host",
+    "machineName": "labs.example.edu",
+    "description": "Static hosting for course labs. Its servers send headers a Workbench can't reproduce, so it offers a private preview before launch.",
+    "icon": "https://labs.example.edu/icon.svg",
+    "owner": "Sample Campus",
+    "author": null,
+    "url": "https://labs.example.edu/",
+    "terms": "https://labs.example.edu/terms",
+    "privacy": "https://labs.example.edu/privacy",
+    "plans": null
+  },
+  "capabilities": {
+    "authenticate": {
+      "available": true,
+      "methods": ["oauth2-pkce"]
+    },
+    "beam": {
+      "available": false
+    },
+    "broadcast": {
+      "available": true
+    },
+    "preview": {
+      "available": true
+    },
+    "privateBroadcast": {
+      "available": false
+    },
+    "liveRuntime": {
+      "available": false
+    },
+    "addresses": {
+      "modes": ["requested-name", "own-domain"]
+    },
+    "takeDown": {
+      "level": "self-serve"
+    }
+  },
+  "limits": {
+    "tier": null,
+    "siteBytes": 52428800,
+    "fileBytes": 10485760,
+    "pages": 5000,
+    "sites": 2
+  },
+  "dataLocation": ["US"],
+  "visitorTracking": {
+    "tracks": false
+  },
+  "cost": "free",
+  "status": {
+    "health": "https://labs.example.edu/healthz",
+    "page": null
+  },
+  "connect": {
+    "authorize": "https://labs.example.edu/connect/authorize",
+    "token": "https://labs.example.edu/connect/token",
+    "capabilities": "https://labs.example.edu/api/v1/account/capabilities",
+    "account": "https://labs.example.edu/api/v1/account",
+    "sites": "https://labs.example.edu/api/v1/account/sites"
+  },
+  "endpoints": {
+    "site": "https://labs.example.edu/api/v1/sites/{name}",
+    "broadcast": "https://labs.example.edu/api/v1/sites/{name}/broadcast",
+    "preview": "https://labs.example.edu/api/v1/sites/{name}/preview",
+    "jobs": "https://labs.example.edu/api/v1/jobs/{id}",
+    "cancel": "https://labs.example.edu/api/v1/jobs/{id}/cancel"
+  }
+}

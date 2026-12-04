@@ -281,6 +281,48 @@
           }
         }
       }
+    },
+    {
+      "description": "A native Waypoint that offers preview has a preview endpoint.",
+      "if": {
+        "not": {
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "const": "adapter"
+            }
+          }
+        },
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "preview": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "endpoints": {
+            "required": ["preview"]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "endpoints": {
+            "not": {
+              "required": ["preview"]
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -712,6 +754,10 @@
         },
         "broadcast": {
           "description": "POST a site archive, or a stored copy's id, to launch it.",
+          "$ref": "#/$defs/urlTemplate"
+        },
+        "preview": {
+          "description": "POST a site archive, or a stored copy's id, to run a private copy before launch.",
           "$ref": "#/$defs/urlTemplate"
         },
         "jobs": {
