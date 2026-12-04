@@ -1,6 +1,6 @@
 {
   "name": "@haxtheweb/waypoint-schema",
-  "version": "0.1.0",
+  "version": "26.12.0",
   "description": "Waypoint spec: JSON schemas and examples for places HAX sites are stored and launched",
   "license": "Apache-2.0",
   "type": "module",
