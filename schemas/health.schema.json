@@ -8,6 +8,12 @@
   "additionalProperties": false,
   "properties": {
     "ok": { "type": "boolean" },
-    "message": { "type": "string", "maxLength": 280 }
+    "message": { "type": "string", "maxLength": 280 },
+    "release": {
+      "description": "The HAX platform release this host builds and serves sites with, in the same form as a job's result.release. Left out when the host doesn't say or uses different releases for different sites.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "maxLength": 32
+    }
   }
 }
