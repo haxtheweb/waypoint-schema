@@ -5,21 +5,21 @@
     "name": "Example Organization",
     "machineName": "example.org",
     "url": "https://example.org/",
-    "key": "8RiXjnUn8dMJfvJg2dzxUJ4p8jPqWZ_u179G1qaDN5Y"
+    "key": "cJWXmG3iOKW1snM9uvtv0gzbfwlCrCMwEVvFRWaJUpU"
   },
   "issued": "2026-12-04T00:00:00Z",
   "expires": "2027-12-03T00:00:00Z",
   "entries": [
     {
       "machineName": "sites.example.edu",
-      "definition": "https://sites.example.edu/.well-known/waypoint",
+      "definition": "https://sites.example.edu/.well-known/waypoint.json",
       "sha256": "f93b1c987d56710ace778b4f573a65565c0101e4279f7bd5b0e17429e8eef30f"
     },
     {
       "machineName": "lite.example.org",
-      "definition": "https://lite.example.org/.well-known/waypoint",
+      "definition": "https://lite.example.org/.well-known/waypoint.json",
       "sha256": "1b5ea2972eabe4f4fd7649696cef4a5bdc0a37934248ea6555c261da62d94a40"
     }
   ],
-  "signature": "rhDijLWLwxE6de_5IVfhak9IESP2x6_WlGmxzz_48JCG677Gz6SZbZCmds-7KjZkxvBO4H-6u_5JpXqBsayICg"
+  "signature": "A1UPFC1v6kbGzUUiqTtlLwbrzCB8KQUbykmIqqn2EzjjqLemsQVqp0uryCbYwZ7ps0fYTJHwYVSwbZfXFlWSAA"
 }

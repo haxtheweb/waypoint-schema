@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/waypoint.schema.json",
   "title": "Waypoint definition",
-  "description": "What a Waypoint is and what it can do: identity, capabilities, baseline limits, data location, visitor tracking, cost, status and where to call. A native Waypoint serves this at /.well-known/waypoint. See SPEC.md.",
+  "description": "What a Waypoint is and what it can do: identity, capabilities, baseline limits, data location, visitor tracking, cost, status and where to call. A native Waypoint serves this at /.well-known/waypoint.json. See SPEC.md.",
   "type": "object",
   "required": [
     "waypoint",
