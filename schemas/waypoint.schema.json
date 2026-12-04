@@ -52,6 +52,17 @@
         }
       }
     },
+    "build": {
+      "description": "How this host builds sites, as the host states it. isolated is true when every build runs in a throwaway environment, separate from the process that serves sites and the host's other builds, with no network access except fetching the site's own declared source. Leaving build out says nothing either way.",
+      "type": "object",
+      "required": ["isolated"],
+      "additionalProperties": false,
+      "properties": {
+        "isolated": {
+          "type": "boolean"
+        }
+      }
+    },
     "capabilities": {
       "$ref": "#/$defs/capabilities"
     },
@@ -127,7 +138,7 @@
   },
   "allOf": [
     {
-      "description": "An adapter names its adapter and lists no endpoints; a native Waypoint has a health check and endpoints.",
+      "description": "An adapter names its adapter and lists no endpoints or build; a native Waypoint has a health check and endpoints.",
       "if": {
         "required": ["kind"],
         "properties": {
@@ -148,6 +159,9 @@
             },
             {
               "required": ["bridge"]
+            },
+            {
+              "required": ["build"]
             }
           ]
         }
