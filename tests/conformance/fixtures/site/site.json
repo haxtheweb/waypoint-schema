@@ -1,0 +1,16 @@
+{
+  "id": "conformance-site",
+  "title": "Conformance check",
+  "description": "A one-page HAX site the conformance suite launches.",
+  "items": [
+    {
+      "id": "item-home",
+      "title": "Home",
+      "slug": "home",
+      "location": "pages/home/index.html",
+      "order": 0,
+      "parent": null,
+      "metadata": {}
+    }
+  ]
+}
