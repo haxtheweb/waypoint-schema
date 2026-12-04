@@ -6,6 +6,7 @@ The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any p
 - **[schemas/](schemas/)**: JSON Schema (2020-12) for the definition served at `/.well-known/waypoint.json`, every API response, and trust lists.
 - **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, Surge through HAX's bridge, GitHub, Google Drive, this computer), API responses and a signed trust list.
 - **[tests/invalid/](tests/invalid/)**: definitions and responses the schemas must reject.
+- **[tests/conformance/](tests/conformance/)**: a suite that checks a live Waypoint over HTTP (`npm run conformance -- --url https://<host>`).
 
 ## The short version
 
