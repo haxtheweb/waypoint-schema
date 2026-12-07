@@ -32,6 +32,7 @@ Every Waypoint has one definition, validated by [`schemas/waypoint.schema.json`]
 | `kind`, `adapter` | `adapter` for adapters    | `native` (default) or `adapter`, and the adapter's name.                                                                                                                                                       |
 | `identity`        | Yes                       | `name` (shown to people), `machineName` (stable id, usually the domain), `owner` (who runs it), and optionally `description`, `icon`, `author` (who wrote the definition), `url`, `terms`, `privacy`, `plans`. |
 | `bridge`          | Bridged Waypoints         | `operator` (who runs the relay between HAX and the provider), and optionally its `url` and `privacy` policy.                                                                                                   |
+| `build`           | No                        | How the host builds sites: `isolated` (true or false). See [Build isolation](#build-isolation).                                                                                                                |
 | `capabilities`    | Yes                       | What it can do. See [Capabilities](#capabilities).                                                                                                                                                             |
 | `limits`          | No                        | What anyone gets without signing in: `tier`, `siteBytes`, `fileBytes`, `pages`, `sites`. `null` means no limit or not stated.                                                                                  |
 | `dataLocation`    | Yes                       | Where data is stored: ISO 3166-1 country codes, `EU`, `device` or `unknown`.                                                                                                                                   |
@@ -120,6 +121,18 @@ A Workbench builds its "Publish to" list from the definitions named in the trust
 - **Cost.** Shown as a badge linking to `identity.plans`.
 - **Platform release.** The health answer **may** carry `release`, the HAX platform release the host builds and serves sites with, in the same form as a job's `result.release` (for example `26.12.0`). A Workbench **should** warn before launching a site made on a newer release than the host's. It is in the health answer and not the definition on purpose: a trust list pins the definition's hash, and a host upgrades its release far more often than it changes what it is, so a release in the definition would end its certification at every upgrade. A host that uses different releases for different sites leaves it out.
 - **Status.** A Workbench calls `status.health` before a launch and stops with a plain message when the answer isn't 200. The body follows [`schemas/health.schema.json`](schemas/health.schema.json).
+
+## Build isolation
+
+`build` says how a native host turns an archive into a site. It is the host's own claim, like `dataLocation`.
+
+- **`isolated: true`** means every build runs in a throwaway environment, separate from the process that serves sites and from the host's other builds, with no network access except fetching the site's own declared source (for example, a git repository it was told to build). The environment is discarded after the build.
+- **`isolated: false`** means builds run in the host's own process or a shared environment. A HAXcms that becomes a Waypoint by turning on a plugin is usually this.
+- **Left out** says nothing either way. A Workbench shows nothing for it.
+
+Isolation is about building. It does not change the security invariants, which every native Waypoint keeps either way, and it is not `liveRuntime`, which is about code that runs after launch.
+
+Because a trust list certifies the hash of the whole definition, a list that certifies a host certifies its `build` claim too, and a host that changes it is no longer certified until the list is reissued. An institution can require isolated builds as policy for its people, the same way it can require a data location: hosts that don't declare `isolated: true` are flagged or hidden for them. Adapters build on the person's own device or at the provider, and list no `build`.
 
 ## The HTTP API (native Waypoints)
 
