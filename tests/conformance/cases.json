@@ -1,0 +1,93 @@
+{
+  "$comment": "The conformance cases, in the order they run. conformance.mjs holds the check for each id; what each check expects is here, so the suite reads as data.",
+  "expect": {
+    "wellKnown": "/.well-known/waypoint.json",
+    "contentType": "application/json",
+    "allowOrigin": "*",
+    "localHosts": ["localhost", "127.0.0.1", "*.localhost"],
+    "archiveType": "application/gzip",
+    "jobStates": ["queued", "working", "done", "failed", "cancelled"],
+    "jobOrder": {
+      "queued": 0,
+      "working": 1,
+      "done": 2,
+      "failed": 2,
+      "cancelled": 2
+    },
+    "endStates": ["done", "failed", "cancelled"],
+    "missingJobId": "conformance-no-such-job"
+  },
+  "cases": [
+    {
+      "id": "definition.served",
+      "title": "The definition is served at /.well-known/waypoint.json, as application/json, with Access-Control-Allow-Origin: *",
+      "spec": "SPEC.md#the-definition"
+    },
+    {
+      "id": "definition.valid",
+      "title": "The definition is valid against schemas/waypoint.schema.json",
+      "spec": "SPEC.md#the-definition"
+    },
+    {
+      "id": "definition.https",
+      "title": "The definition and every URL in it use https (plain http only on localhost, 127.0.0.1 or *.localhost)",
+      "spec": "SPEC.md#the-definition"
+    },
+    {
+      "id": "definition.same-origin",
+      "title": "Every URL in connect, status and endpoints is on the definition's own origin",
+      "spec": "SPEC.md#security-invariants"
+    },
+    {
+      "id": "health.answers",
+      "title": "status.health answers 200 with a health body",
+      "spec": "SPEC.md#data-location-visitor-tracking-cost-and-status"
+    },
+    {
+      "id": "capabilities.consistent",
+      "title": "Declared capabilities match the endpoints and connect block that are listed",
+      "spec": "SPEC.md#capabilities"
+    },
+    {
+      "id": "capabilities.check",
+      "title": "GET connect.capabilities answers with a capabilities check",
+      "spec": "SPEC.md#limits-tiers-and-the-capabilities-check",
+      "needs": ["connect", "connectToken"]
+    },
+    {
+      "id": "errors.readable",
+      "title": "An unknown job answers 4xx with { \"error\": \"<reason>\" }",
+      "spec": "SPEC.md#the-http-api-native-waypoints"
+    },
+    {
+      "id": "broadcast.accepted",
+      "title": "POST endpoints.broadcast with a site archive and an Idempotency-Key answers 202 and a broadcast job",
+      "spec": "SPEC.md#calls",
+      "needs": ["broadcast", "token", "site"]
+    },
+    {
+      "id": "broadcast.idempotent",
+      "title": "Sending the same request with the same Idempotency-Key answers the same job",
+      "spec": "SPEC.md#calls",
+      "needs": ["broadcast", "token", "site"]
+    },
+    {
+      "id": "broadcast.job-states",
+      "title": "GET endpoints.jobs answers a valid job each time, and its state only moves forward to an end",
+      "spec": "SPEC.md#calls",
+      "needs": ["broadcast", "token", "site"]
+    },
+    {
+      "id": "broadcast.launched",
+      "title": "The broadcast job ends done, and its result has the site's url",
+      "spec": "SPEC.md#calls",
+      "needs": ["broadcast", "token", "site"]
+    },
+    {
+      "id": "cancel.answers",
+      "title": "POST endpoints.cancel answers the job, or a readable 4xx error for a job that has already ended",
+      "spec": "SPEC.md#calls",
+      "needs": ["broadcast", "token", "site"]
+    }
+  ]
+}

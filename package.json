@@ -8,7 +8,8 @@
     "schemas/",
     "examples/",
     "scripts/canonical.mjs",
-    "SPEC.md"
+    "SPEC.md",
+    "tests/conformance/"
   ],
   "repository": {
     "type": "git",
@@ -21,7 +22,8 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs && node --test tests/conformance/conformance.test.mjs",
+    "conformance": "node tests/conformance/run.mjs",
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "release": "npm test && commit-and-tag-version && git push --follow-tags origin main && npm publish"
