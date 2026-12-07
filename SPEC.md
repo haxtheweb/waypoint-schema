@@ -152,6 +152,12 @@ OAuth 2.0 authorization code with PKCE (`S256`), as a public client with no secr
 - A **site archive** is a gzip-compressed tar (`Content-Type: application/gzip`) of a HAX site folder, with `site.json` at its root.
 - `POST` calls that send a site **should** carry an `Idempotency-Key` header; a host **must** treat a repeated key for the same account as the same request.
 - **Jobs** move through `queued`, `working`, then `done`, `failed` or `cancelled`. `step` is a plain-language line for what the host is doing now and `progress` lists the steps so far. A `failed` job has an `error` a person can read; a `done` job has a `result`.
+- A job **may** also say how far it is, so a Workbench can show it alongside its own jobs:
+  - `steps` names the steps this kind of job goes through on this host, in order. A `progress` line that matches one of them shows how far the job is ("step 2 of 5"). Other `progress` lines are allowed.
+  - `done` and `total` count the current step's work when the host can count it, such as pages built. `total` is never less than `done`, and is `null` or left out when not known.
+  - `created` is when the job was made and `finished` when it ended (`null` until then), both as RFC 3339 times.
+
+  Job kinds stay the ones listed here. A Workbench that has its own jobs (downloads, PDFs) keeps those kinds to itself.
 
 ## Security invariants
 

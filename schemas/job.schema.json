@@ -38,6 +38,26 @@
             "maxLength": 140
           }
         },
+        "steps": {
+          "description": "Optional. The named steps this kind of job goes through on this host, in order. A progress line that matches one of them shows how far the job is.",
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
+        },
+        "done": {
+          "description": "Optional. How much of the current step is finished, when the host can count it (for example pages built).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "description": "Optional. How much the current step has to do in all, when known. Never less than done.",
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
         "result": {
           "description": "Set when state is done.",
           "type": ["object", "null"],
@@ -65,6 +85,16 @@
           "description": "Plain-language reason, set when state is failed.",
           "type": ["string", "null"],
           "maxLength": 500
+        },
+        "created": {
+          "description": "Optional. When the job was made.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished": {
+          "description": "Optional. When the job ended: done, failed or cancelled. Null until then.",
+          "type": ["string", "null"],
+          "format": "date-time"
         }
       },
       "allOf": [
