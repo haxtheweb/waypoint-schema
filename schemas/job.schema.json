@@ -58,6 +58,11 @@
             },
             "live": {
               "type": "boolean"
+            },
+            "expires": {
+              "description": "When a preview's private address stops working. Set on preview jobs.",
+              "type": "string",
+              "format": "date-time"
             }
           }
         },
