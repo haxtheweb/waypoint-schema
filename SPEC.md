@@ -118,6 +118,7 @@ A Workbench builds its "Publish to" list from the definitions named in the trust
 - **Data location.** An institution can require a location (for example EU-only hosting). Waypoints that don't match are flagged or hidden for its people. `unknown` never matches a requirement.
 - **Visitor tracking.** When `tracks` is true, HAX can add a consent notice to sites launched there.
 - **Cost.** Shown as a badge linking to `identity.plans`.
+- **Platform release.** The health answer **may** carry `release`, the HAX platform release the host builds and serves sites with, in the same form as a job's `result.release` (for example `26.12.0`). A Workbench **should** warn before launching a site made on a newer release than the host's. It is in the health answer and not the definition on purpose: a trust list pins the definition's hash, and a host upgrades its release far more often than it changes what it is, so a release in the definition would end its certification at every upgrade. A host that uses different releases for different sites leaves it out.
 - **Status.** A Workbench calls `status.health` before a launch and stops with a plain message when the answer isn't 200. The body follows [`schemas/health.schema.json`](schemas/health.schema.json).
 
 ## The HTTP API (native Waypoints)
