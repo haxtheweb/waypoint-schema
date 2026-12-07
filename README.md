@@ -1,5 +1,10 @@
 # waypoint-schema
 
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![CI](https://github.com/haxtheweb/waypoint-schema/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/haxtheweb/waypoint-schema/actions/workflows/ci.yml?query=branch%3Amain)
+[![Published on npm](https://img.shields.io/npm/v/@haxtheweb/waypoint-schema?style=flat)](https://www.npmjs.com/package/@haxtheweb/waypoint-schema)
+[![License](https://img.shields.io/github/license/haxtheweb/waypoint-schema)](https://github.com/haxtheweb/waypoint-schema/blob/main/LICENSE)
+
 The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any place a HAX site can go: somewhere that signs people in, stores a copy, or publishes the site live. GitHub, Google Drive, Surge, a HAXcms install, a campus host and "this computer" are all Waypoints. With this spec anyone can run their own, and any HAX can connect to it.
 
 - **[SPEC.md](SPEC.md)**: the spec, version 1.
