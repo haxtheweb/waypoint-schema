@@ -147,6 +147,12 @@ OAuth 2.0 authorization code with PKCE (`S256`), as a public client with no secr
 2. The Workbench sends `POST connect.token` with `grant_type=authorization_code`, `code`, `code_verifier` and `redirect_uri`, and gets back `access_token`, `token_type: "Bearer"` and `expires_in`.
 3. Later calls carry `Authorization: Bearer <access_token>`.
 
+**Workbenches with no web origin.** A terminal (the `hax` CLI) or a desktop app has no web page for the approval to come back to. It uses a loopback redirect ([RFC 8252, section 7.3](https://www.rfc-editor.org/rfc/rfc8252#section-7.3)): `http://127.0.0.1:<port>/<path>` or `http://[::1]:<port>/<path>`, on a port it opens for this one sign-in. The rules for it:
+
+- A native Waypoint **should** accept a loopback `redirect_uri` on any port and path. It **must not** accept the name `localhost` in its place, nor any other plain-http address.
+- A pass issued through a loopback redirect is a **terminal pass**. It works only on requests that carry no `Origin` header, so a web page can never use it. A pass issued to a web origin keeps working only from that origin.
+- A host that doesn't offer terminal sign-in refuses a loopback `redirect_uri` with `error=invalid_request` and a plain-language `error_description`. People can still use a pass the host gives them another way.
+
 ### Calls
 
 | Call                       | Request                                                         | Answer                                                                  |
@@ -179,8 +185,8 @@ OAuth 2.0 authorization code with PKCE (`S256`), as a public client with no secr
 
 What every native Waypoint keeps true:
 
-- **Only listed websites are answered.** The API (everything but the definition and health check) answers only origins its operator allowed, and the approval page refuses a `redirect_uri` on any other origin.
-- **No secrets in the Workbench.** Sign-in is PKCE with no client secret. Access tokens are short-lived (minutes, not days), only work from the allowed origin, and the Workbench holds them in memory only: never stored, never logged.
+- **Only listed websites are answered.** The API (everything but the definition and health check) answers only origins its operator allowed, or a request with no `Origin` that carries a terminal pass. The approval page refuses a `redirect_uri` on any origin but those and a loopback address (see [Connecting](#connecting)).
+- **No secrets in the Workbench.** Sign-in is PKCE with no client secret. Access tokens are short-lived (minutes, not days), and only work from the origin they were issued to; a terminal pass only works without one. The Workbench holds them in memory only: never stored, never logged.
 - **One origin.** Every URL a definition lists is on the definition's own origin.
 - **Nothing is served as it arrived.** Every archive is checked against the HAX site schema (JSON Outline Schema) and sanitized before it is stored or built, custom themes included. Limits are enforced by the host, not only checked by the Workbench.
 - **Live code is a higher tier.** A host with `liveRuntime` runs code that came with a site and **must** isolate each site from the others and from the host.
