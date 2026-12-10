@@ -2,24 +2,35 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/trust-list.schema.json",
   "title": "Trust list",
-  "description": "A signed list of certified Waypoints. A HAX install chooses which lists it trusts. signature is Ed25519 over the RFC 8785 canonical JSON of the list with signature removed, base64url encoded.",
+  "description": "A signed list of certified Waypoints and Waypoint suppliers. A HAX install chooses which lists it trusts. signature is Ed25519 over the RFC 8785 canonical JSON of the list with signature removed, base64url encoded.",
   "type": "object",
   "required": ["trustList", "publisher", "issued", "entries", "signature"],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "trustList": { "const": 1 },
+    "$schema": {
+      "type": "string"
+    },
+    "trustList": {
+      "const": 1
+    },
     "publisher": {
       "type": "object",
       "required": ["name", "machineName", "key"],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
         "machineName": {
           "type": "string",
           "pattern": "^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$"
         },
-        "url": { "type": "string", "format": "uri" },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
         "key": {
           "description": "Ed25519 public key, raw 32 bytes, base64url.",
           "type": "string",
@@ -27,29 +38,66 @@
         }
       }
     },
-    "issued": { "type": "string", "format": "date-time" },
-    "expires": { "type": "string", "format": "date-time" },
+    "issued": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires": {
+      "type": "string",
+      "format": "date-time"
+    },
     "entries": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": ["machineName", "sha256"],
-        "additionalProperties": false,
-        "properties": {
-          "machineName": { "type": "string" },
-          "definition": {
-            "description": "Where the definition is served. Leave out for adapters shipped inside HAX.",
-            "type": "string",
-            "format": "uri"
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["machineName", "sha256"],
+            "additionalProperties": false,
+            "properties": {
+              "machineName": {
+                "type": "string"
+              },
+              "definition": {
+                "description": "Where the definition is served. Leave out for adapters shipped inside HAX.",
+                "type": "string",
+                "format": "uri"
+              },
+              "sha256": {
+                "description": "SHA-256 of the definition's RFC 8785 canonical JSON, hex. A changed definition is no longer certified until the list is reissued.",
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
           },
-          "sha256": {
-            "description": "SHA-256 of the definition's RFC 8785 canonical JSON, hex. A changed definition is no longer certified until the list is reissued.",
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
+          {
+            "description": "A certified Waypoint supplier. Certification covers every Waypoint its supplier file lists, as long as the file is served from definition's origin. sha256 pins one exact version of the supplier file when the publisher wants that.",
+            "type": "object",
+            "required": ["supplier", "definition"],
+            "additionalProperties": false,
+            "properties": {
+              "supplier": {
+                "description": "The supplier's identity.machineName.",
+                "type": "string"
+              },
+              "definition": {
+                "description": "Where the supplier file is served, normally /.well-known/waypoint-supplier.json.",
+                "type": "string",
+                "format": "uri"
+              },
+              "sha256": {
+                "description": "Optional pin: SHA-256 of the supplier file's RFC 8785 canonical JSON, hex.",
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
           }
-        }
+        ]
       }
     },
-    "signature": { "type": "string", "pattern": "^[A-Za-z0-9_-]{86}$" }
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
   }
 }

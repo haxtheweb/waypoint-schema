@@ -83,6 +83,29 @@
               "description": "When a preview's private address stops working. Set on preview jobs.",
               "type": "string",
               "format": "date-time"
+            },
+            "urls": {
+              "description": "Every address a syndicating launch reached, the host's own first. canonical marks the one that matches the canonical address the site was sent with; url repeats the host's own.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["url"],
+                "additionalProperties": false,
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "target": {
+                    "description": "The syndication target's name, as declared. Left out for the host's own address.",
+                    "type": "string"
+                  },
+                  "canonical": {
+                    "type": "boolean"
+                  }
+                }
+              }
             }
           }
         },

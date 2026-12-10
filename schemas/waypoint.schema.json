@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/haxtheweb/waypoint-schema/main/schemas/waypoint.schema.json",
   "title": "Waypoint definition",
-  "description": "What a Waypoint is and what it can do: identity, capabilities, baseline limits, data location, visitor tracking, cost, status and where to call. A native Waypoint serves this at /.well-known/waypoint.json. See SPEC.md.",
+  "description": "What a Waypoint is and what it can do: identity, capabilities, baseline limits, data location, visitor tracking, cost, status and where to call. A native Waypoint is listed in its supplier's /.well-known/waypoint-supplier.json (see waypoint-supplier.schema.json); /.well-known/waypoint.json is still read for a host with one Waypoint. See SPEC.md.",
   "type": "object",
   "required": [
     "waypoint",
@@ -94,6 +94,10 @@
           "items": {
             "enum": ["analytics", "cookies", "access-logs"]
           }
+        },
+        "cookieless": {
+          "description": "Sites launched here set and read no cookies: the host removes cookies from requests before they reach a site and from anything a site sends back. Cookies the host itself needs to sign visitors in, under visitorSignIn or privateBroadcast, are the only exception, and stay on the site's own host.",
+          "type": "boolean"
         }
       },
       "if": {
@@ -110,7 +114,31 @@
             "minItems": 1
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "description": "A cookieless Waypoint can't track with cookies.",
+          "if": {
+            "properties": {
+              "cookieless": {
+                "const": true
+              }
+            },
+            "required": ["cookieless"]
+          },
+          "then": {
+            "properties": {
+              "kinds": {
+                "not": {
+                  "contains": {
+                    "const": "cookies"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "cost": {
       "description": "Shown as a badge linking to identity.plans. Never a price.",
@@ -406,6 +434,17 @@
         "plans": {
           "description": "The provider's plans page, linked from the cost badge.",
           "$ref": "#/$defs/urlOrNull"
+        },
+        "keywords": {
+          "description": "Extra words people can search for this Waypoint by. Search only: a Workbench never shows them as badges or labels, so they can't claim anything the capabilities don't.",
+          "type": "array",
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          }
         }
       }
     },
@@ -469,6 +508,10 @@
             "versioned": {
               "description": "Earlier copies are kept and can be pulled back (git history, Drive versions).",
               "type": "boolean"
+            },
+            "continuous": {
+              "description": "The host accepts a beam on every save, so a Workbench may wire this Waypoint to receive copies automatically.",
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -481,7 +524,11 @@
             }
           ],
           "properties": {
-            "available": true
+            "available": true,
+            "continuous": {
+              "description": "The host accepts a launch on every save, so a Workbench may wire this Waypoint to relaunch automatically.",
+              "type": "boolean"
+            }
           },
           "additionalProperties": false
         },
@@ -597,6 +644,73 @@
               "enum": ["self-serve", "by-request", "permanent"]
             }
           }
+        },
+        "visitorSignIn": {
+          "description": "A public site where visitors may sign in, without having to, for example so their progress can be kept. Restricting who can see a site is privateBroadcast.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/flag"
+            }
+          ],
+          "properties": {
+            "available": true,
+            "methods": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": ["password", "identity-provider"]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "available": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": ["methods"],
+            "properties": {
+              "methods": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "syndicate": {
+          "description": "Every launch here is also copied to the targets listed, by the host. People are shown each target before launching.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/flag"
+            }
+          ],
+          "properties": {
+            "available": true,
+            "targets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/syndicationTarget"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "available": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": ["targets"],
+            "properties": {
+              "targets": {
+                "minItems": 1
+              }
+            }
+          }
         }
       },
       "allOf": [
@@ -660,6 +774,30 @@
                       }
                     }
                   }
+                },
+                {
+                  "required": ["visitorSignIn"],
+                  "properties": {
+                    "visitorSignIn": {
+                      "properties": {
+                        "available": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "required": ["syndicate"],
+                  "properties": {
+                    "syndicate": {
+                      "properties": {
+                        "available": {
+                          "const": true
+                        }
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -695,6 +833,12 @@
         },
         "takeDown": {
           "$ref": "#/$defs/capabilities/properties/takeDown"
+        },
+        "visitorSignIn": {
+          "$ref": "#/$defs/capabilities/properties/visitorSignIn"
+        },
+        "syndicate": {
+          "$ref": "#/$defs/capabilities/properties/syndicate"
         }
       }
     },
@@ -781,6 +925,30 @@
         },
         "cancel": {
           "$ref": "#/$defs/urlTemplate"
+        }
+      }
+    },
+    "syndicationTarget": {
+      "type": "object",
+      "required": ["name", "owner", "takeDown"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Where the copy goes, as people should read it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "owner": {
+          "description": "Who runs the target.",
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "$ref": "#/$defs/urlOrNull"
+        },
+        "takeDown": {
+          "$ref": "#/$defs/capabilities/properties/takeDown"
         }
       }
     }

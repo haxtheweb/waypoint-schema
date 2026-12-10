@@ -1,7 +1,10 @@
 // Checks everything in this repository against the Waypoint schemas:
 //
 // - every example under examples/ must be valid (a file's name before the
-//   first dot picks its schema; examples/definitions/ use waypoint);
+//   first dot picks its schema; examples/definitions/ use waypoint and
+//   examples/suppliers/ use waypoint-supplier);
+// - a supplier file must also keep the rules a schema can't say: unique ids,
+//   every listed URL on one origin, and one sign-in for all its Waypoints;
 // - every trust list must also carry a good signature, and any entry whose
 //   definition is in examples/definitions/ must match its hash;
 // - every file under tests/invalid/ must be rejected.
@@ -42,6 +45,57 @@ for (const { file } of list("examples/definitions")) {
   const definition = read(file);
   definitionsByMachineName.set(definition.identity?.machineName, definition);
 }
+const suppliersByMachineName = new Map();
+for (const { file } of list("examples/suppliers")) {
+  const supplier = read(file);
+  suppliersByMachineName.set(supplier.identity?.machineName, supplier);
+}
+
+// The URLs a definition says to call, which must all share one origin.
+const calledUrls = (definition) =>
+  ["connect", "status", "endpoints"].flatMap((key) =>
+    Object.values(definition[key] ?? {}).filter(
+      (value) => typeof value === "string",
+    ),
+  );
+const originOf = (url) => {
+  try {
+    return new URL(url.replace(/[{}]/g, "")).origin;
+  } catch {
+    return null;
+  }
+};
+
+// Supplier rules a JSON schema can't express.
+function supplierProblems(supplier) {
+  const problems = [];
+  const ids = new Set();
+  const origins = new Set();
+  const signIns = new Set();
+  for (const { id, definition } of supplier.waypoints) {
+    if (ids.has(id)) problems.push(`/waypoints ${id} is listed twice`);
+    ids.add(id);
+    for (const url of calledUrls(definition)) origins.add(originOf(url));
+    if (
+      definition.capabilities?.authenticate?.methods?.includes("oauth2-pkce")
+    ) {
+      signIns.add(
+        `${definition.connect?.authorize} ${definition.connect?.token}`,
+      );
+    }
+  }
+  if (origins.size > 1) {
+    problems.push(
+      `/waypoints call more than one origin: ${[...origins].join(", ")}`,
+    );
+  }
+  if (signIns.size > 1) {
+    problems.push(
+      "/waypoints sign in at more than one place; a supplier is one sign-in",
+    );
+  }
+  return problems;
+}
 
 // Returns the problems with one file, as plain strings.
 function check(name, value, schemaName) {
@@ -55,6 +109,9 @@ function check(name, value, schemaName) {
     : validate.errors.map(
         (error) => `${error.instancePath || "/"} ${error.message}`,
       );
+  if (schemaName === "waypoint-supplier" && problems.length === 0) {
+    problems.push(...supplierProblems(value));
+  }
   if (schemaName === "trust-list" && problems.length === 0) {
     let good = false;
     try {
@@ -66,6 +123,19 @@ function check(name, value, schemaName) {
       problems.push("signature does not match");
     }
     for (const entry of value.entries) {
+      if (entry.supplier) {
+        const supplier = suppliersByMachineName.get(entry.supplier);
+        if (
+          supplier &&
+          entry.sha256 &&
+          definitionHash(supplier) !== entry.sha256
+        ) {
+          problems.push(
+            `${entry.supplier}: sha256 does not match the supplier file`,
+          );
+        }
+        continue;
+      }
       const definition = definitionsByMachineName.get(entry.machineName);
       if (definition && definitionHash(definition) !== entry.sha256) {
         problems.push(
@@ -80,14 +150,17 @@ function check(name, value, schemaName) {
 const schemaFor = (dir, name) =>
   dir === "examples/definitions"
     ? "waypoint"
-    : dir === "examples/trust-lists"
-      ? "trust-list"
-      : name.split(".")[0];
+    : dir === "examples/suppliers"
+      ? "waypoint-supplier"
+      : dir === "examples/trust-lists"
+        ? "trust-list"
+        : name.split(".")[0];
 
 let failed = 0;
 let passed = 0;
 for (const dir of [
   "examples/definitions",
+  "examples/suppliers",
   "examples/responses",
   "examples/trust-lists",
 ]) {
