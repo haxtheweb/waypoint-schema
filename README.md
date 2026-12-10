@@ -5,10 +5,10 @@
 [![Published on npm](https://img.shields.io/npm/v/@haxtheweb/waypoint-schema?style=flat)](https://www.npmjs.com/package/@haxtheweb/waypoint-schema)
 [![License](https://img.shields.io/github/license/haxtheweb/waypoint-schema)](https://github.com/haxtheweb/waypoint-schema/blob/main/LICENSE)
 
-The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any place a HAX site can go: somewhere that signs people in, stores a copy, or publishes the site live. GitHub, Google Drive, Surge, a HAXcms install, a campus host and "this computer" are all Waypoints. With this spec anyone can run their own, and any HAX can connect to it.
+The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any place a HAX site can go: somewhere that signs people in, stores a copy, or publishes the site live. GitHub, Google Drive, Surge, a HAXcms install, a campus host and "this computer" are all Waypoints, and a Waypoint supplier is whoever offers one or more of them. With this spec anyone can run their own, and any HAX can connect to it.
 
 - **[SPEC.md](SPEC.md)**: the spec, version 1.
-- **[schemas/](schemas/)**: JSON Schema (2020-12) for the definition served at `/.well-known/waypoint.json`, every API response, and trust lists.
+- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier file served at `/.well-known/waypoint-supplier.json`, each Waypoint definition in it, every API response, and trust lists.
 - **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, Surge through HAX's bridge, GitHub, Google Drive, this computer), API responses and a signed trust list.
 - **[tests/invalid/](tests/invalid/)**: definitions and responses the schemas must reject.
 - **[tests/conformance/](tests/conformance/)**: a suite that checks a live Waypoint over HTTP (`npm run conformance -- --url https://<host>`).

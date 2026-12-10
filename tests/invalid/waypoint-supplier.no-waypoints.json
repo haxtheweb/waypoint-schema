@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/waypoint-supplier.schema.json",
+  "waypointSupplier": 1,
+  "identity": {
+    "name": "Sample Campus Sites",
+    "machineName": "sites.example.edu",
+    "description": "The sample campus's own places to launch and keep sites: public, open course materials, courses for enrolled students, a news feed and the campus archive.",
+    "icon": "https://sites.example.edu/icon.svg",
+    "owner": "Sample Campus",
+    "author": null,
+    "url": "https://sites.example.edu/",
+    "source": null,
+    "terms": "https://sites.example.edu/terms",
+    "privacy": "https://sites.example.edu/privacy",
+    "plans": null
+  },
+  "waypoints": []
+}

@@ -1,6 +1,6 @@
 # Waypoint spec, version 1
 
-A **Waypoint** is a place a HAX site can go: somewhere that signs people in, stores a copy, publishes the site live, or some mix of those. GitHub, Google Drive, Surge, a HAXcms install, a campus static host and "this computer" are all Waypoints. This spec is the contract between a HAX Workbench (the site dashboard in make.hax.cloud, HAXcms desktop, HAXiam or any HAXcms install) and the places it sends sites, so anyone can run their own Waypoint and any HAX can connect to it.
+A **Waypoint** is a place a HAX site can go: somewhere that signs people in, stores a copy, publishes the site live, or some mix of those. GitHub, Google Drive, Surge, a HAXcms install, a campus static host and "this computer" are all Waypoints. A **Waypoint supplier** is whoever offers them. One supplier can offer several Waypoints: a campus host might offer public, course-only and archive Waypoints, and GitHub through a bridge might offer a backup repository and GitHub Pages. This spec is the contract between a HAX Workbench (the site dashboard in make.hax.cloud, HAXcms desktop, HAXiam or any HAXcms install) and the places it sends sites, so anyone can run their own Waypoint and any HAX can connect to it.
 
 The words **must**, **must not**, **should** and **may** are used as in RFC 2119.
 
@@ -8,41 +8,57 @@ The words **must**, **must not**, **should** and **may** are used as in RFC 2119
 
 HAX tells the story as a build that scales from a model rocket kit to a space agency:
 
-| Word          | Who sees it           | Meaning                                                                                            |
-| ------------- | --------------------- | -------------------------------------------------------------------------------------------------- |
-| **Kit**       | People                | A starting point with all the parts and instructions.                                              |
-| **Workbench** | People                | Where a site is assembled. Portable: the browser, desktop or a server.                             |
-| **Beam**      | People and developers | Send an exact copy somewhere, to store it or keep working on it there. Goes both ways.             |
-| **Launch**    | People                | Go live. The button for every destination that publishes reads **Launch**.                         |
-| **Waypoint**  | Developers            | A destination that follows this spec. Interfaces don't need to say "Waypoint"; "Publish to" works. |
-| **Broadcast** | Developers            | The capability name for publishing live. People see it as Launch.                                  |
+| Word                  | Who sees it           | Meaning                                                                                               |
+| --------------------- | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Kit**               | People                | A starting point with all the parts and instructions.                                                 |
+| **Workbench**         | People                | Where a site is assembled. Portable: the browser, desktop or a server.                                |
+| **Beam**              | People and developers | Send an exact copy somewhere, to store it or keep working on it there. Goes both ways.                |
+| **Launch**            | People                | Go live. The button for every destination that publishes reads **Launch**.                            |
+| **Waypoint**          | Developers            | A destination that follows this spec. Interfaces don't need to say "Waypoint"; "Publish to" works.    |
+| **Broadcast**         | Developers            | The capability name for publishing live. People see it as Launch.                                     |
+| **Waypoint supplier** | Developers            | Who offers one or more Waypoints. People see its name as the heading its Waypoints are grouped under. |
 
 ## Two kinds of Waypoint
 
-- **Native.** The Waypoint speaks the HTTP API in this spec, so any Workbench can use it with no code of its own for that provider. A campus static host or a hosted HAXcms is native. A provider with its own API (Surge, GitHub, Google Drive) becomes native through a **bridge**: a small relay that answers this spec's API and calls the provider's. Its definition names the provider as `owner` and declares who runs the relay in `bridge`, so people see that their site passes through it. HAX runs bridges on the Make deployment; anyone can run their own.
+- **Native.** The Waypoint speaks the HTTP API in this spec, so any Workbench can use it with no code of its own for that provider. A campus static host or a hosted HAXcms is native. A provider with its own API (Surge, GitHub, Google Drive) becomes native through a **bridge**: a small relay that answers this spec's API and calls the provider's. A bridge is a Waypoint supplier for providers it doesn't own. Its definition names the provider as `owner` and declares who runs the relay in `bridge`, so people see that their site passes through it. HAX runs bridges on the Make deployment; anyone can run their own.
 - **Adapter.** A HAX client carries its own code for the place, and a definition with `"kind": "adapter"` and an `adapter` name describes it. Adapters are for places with no web address to call, such as this computer, and for providers not yet bridged. An adapter lists no `connect`, `endpoints` or `bridge`, and can only be added to HAX itself.
+
+## Waypoint suppliers
+
+A supplier lists its Waypoints in one **supplier file**, validated by [`schemas/waypoint-supplier.schema.json`](schemas/waypoint-supplier.schema.json). It names the supplier (`identity`, shaped like a Waypoint's, plus an optional `source` link to its code) and lists each Waypoint as an `id` and its full `definition`. An example is [`examples/suppliers/sample-campus.json`](examples/suppliers/sample-campus.json): one campus supplying public, open course material, course-only, news and archive Waypoints.
+
+Suppliers come two ways:
+
+- **Built-in suppliers** ship with HAX itself, as a pack an install turns on: this computer, Google Drive, Box, GitHub, Surge and other adapters and HAX-run bridges. Their supplier files come with HAX and are not fetched. Shipping with HAX is what makes them trusted, and an install turning one on approves it. An update to the pack that adds capability is approved again like any other change (see [Trust](#trust)).
+- **Hosted suppliers** are found by address: an institution's own host such as a campus Waypoint, or anyone running their own. The rules below for where the file is served apply to them.
+
+- **Where it's served.** A hosted supplier **must** serve its file at `/.well-known/waypoint-supplier.json`, as `application/json` with `Access-Control-Allow-Origin: *`, even when it supplies one Waypoint. A Workbench reads that first. Within version 1, a host may also keep serving a single definition at `/.well-known/waypoint.json`, and a Workbench that finds no supplier file reads that and treats it as a supplier of one.
+- **Names.** Each `id` is unique within its supplier. A Workbench and a site refer to a Waypoint as `<supplier machineName>#<id>`, for example `sites.example.edu#course`.
+- **One origin.** Every URL any of its Waypoints lists in `connect`, `status` or `endpoints` **must** be on the origin the supplier file is served from.
+- **One sign-in.** Every Waypoint in one supplier file that signs in with `oauth2-pkce` **must** list the same `connect.authorize` and `connect.token`. A Workbench signs a person in to a supplier once and uses that for all of its Waypoints.
+- **Install control.** An install **may** turn off any supplier, built-in or hosted, and any single Waypoint within one. A multi-tenant install such as HAXiam lets its admin decide which Waypoints its people see, for example only the institution's own supplier plus this computer. A person can't turn back on what their install turned off.
 
 ## The definition
 
 Every Waypoint has one definition, validated by [`schemas/waypoint.schema.json`](schemas/waypoint.schema.json). Examples are in [`examples/definitions/`](examples/definitions/).
 
-| Field             | Required                  | What it holds                                                                                                                                                                                                  |
-| ----------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `waypoint`        | Yes                       | The spec's major version, `1`.                                                                                                                                                                                 |
-| `kind`, `adapter` | `adapter` for adapters    | `native` (default) or `adapter`, and the adapter's name.                                                                                                                                                       |
-| `identity`        | Yes                       | `name` (shown to people), `machineName` (stable id, usually the domain), `owner` (who runs it), and optionally `description`, `icon`, `author` (who wrote the definition), `url`, `terms`, `privacy`, `plans`. |
-| `bridge`          | Bridged Waypoints         | `operator` (who runs the relay between HAX and the provider), and optionally its `url` and `privacy` policy.                                                                                                   |
-| `build`           | No                        | How the host builds sites: `isolated` (true or false). See [Build isolation](#build-isolation).                                                                                                                |
-| `capabilities`    | Yes                       | What it can do. See [Capabilities](#capabilities).                                                                                                                                                             |
-| `limits`          | No                        | What anyone gets without signing in: `tier`, `siteBytes`, `fileBytes`, `pages`, `sites`. `null` means no limit or not stated.                                                                                  |
-| `dataLocation`    | Yes                       | Where data is stored: ISO 3166-1 country codes, `EU`, `device` or `unknown`.                                                                                                                                   |
-| `visitorTracking` | Yes                       | `tracks` (true or false) and, when true, `kinds` (`analytics`, `cookies`, `access-logs`).                                                                                                                      |
-| `cost`            | Yes                       | `free`, `free-with-upgrades` or `paid`. Never a price.                                                                                                                                                         |
-| `status`          | Native                    | `health` (URL, required) and `page` (status page URL or null).                                                                                                                                                 |
-| `connect`         | Native with OAuth sign-in | `authorize`, `token`, `capabilities` (required), `account`, `sites`.                                                                                                                                           |
-| `endpoints`       | Native                    | `site`, `jobs` (required); `beams`, `beam`, `broadcast`, `preview`, `cancel` as capabilities need them. Templates may use `{name}`, `{id}` and `{beam}`.                                                       |
+| Field             | Required                  | What it holds                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `waypoint`        | Yes                       | The spec's major version, `1`.                                                                                                                                                                                                                                             |
+| `kind`, `adapter` | `adapter` for adapters    | `native` (default) or `adapter`, and the adapter's name.                                                                                                                                                                                                                   |
+| `identity`        | Yes                       | `name` (shown to people), `machineName` (stable id, usually the domain), `owner` (who runs it), and optionally `description`, `icon`, `author` (who wrote the definition), `url`, `terms`, `privacy`, `plans`, and `keywords` (extra search words, never shown as badges). |
+| `bridge`          | Bridged Waypoints         | `operator` (who runs the relay between HAX and the provider), and optionally its `url` and `privacy` policy.                                                                                                                                                               |
+| `build`           | No                        | How the host builds sites: `isolated` (true or false). See [Build isolation](#build-isolation).                                                                                                                                                                            |
+| `capabilities`    | Yes                       | What it can do. See [Capabilities](#capabilities).                                                                                                                                                                                                                         |
+| `limits`          | No                        | What anyone gets without signing in: `tier`, `siteBytes`, `fileBytes`, `pages`, `sites`. `null` means no limit or not stated.                                                                                                                                              |
+| `dataLocation`    | Yes                       | Where data is stored: ISO 3166-1 country codes, `EU`, `device` or `unknown`.                                                                                                                                                                                               |
+| `visitorTracking` | Yes                       | `tracks` (true or false) and, when true, `kinds` (`analytics`, `cookies`, `access-logs`). Optionally `cookieless`: see [Cookieless](#data-location-visitor-tracking-cost-and-status).                                                                                      |
+| `cost`            | Yes                       | `free`, `free-with-upgrades` or `paid`. Never a price.                                                                                                                                                                                                                     |
+| `status`          | Native                    | `health` (URL, required) and `page` (status page URL or null).                                                                                                                                                                                                             |
+| `connect`         | Native with OAuth sign-in | `authorize`, `token`, `capabilities` (required), `account`, `sites`.                                                                                                                                                                                                       |
+| `endpoints`       | Native                    | `site`, `jobs` (required); `beams`, `beam`, `broadcast`, `preview`, `cancel` as capabilities need them. Templates may use `{name}`, `{id}` and `{beam}`.                                                                                                                   |
 
-A native Waypoint **must** serve its definition over https. A host that is one Waypoint serves it at `/.well-known/waypoint.json`; a bridge serving several serves each at its own address (for example `/api/waypoints/surge`). Definitions are served (plain http only on `localhost`, `127.0.0.1` or `*.localhost`), as `application/json`, with `Access-Control-Allow-Origin: *`. The `.json` on the well-known address is deliberate: static hosts such as GitHub Pages pick the content type from the extension and can't set headers, so a definition with no extension would be served as a download. Every URL in `connect`, `status` and `endpoints` **must** be on the same origin as the definition, so a definition can't send a person's site or sign-in somewhere else.
+A native Waypoint's definition **must** be served over https, in its supplier file (see [Waypoint suppliers](#waypoint-suppliers)). Definitions are served (plain http only on `localhost`, `127.0.0.1` or `*.localhost`), as `application/json`, with `Access-Control-Allow-Origin: *`. The `.json` on the well-known address is deliberate: static hosts such as GitHub Pages pick the content type from the extension and can't set headers, so a definition with no extension would be served as a download. Every URL in `connect`, `status` and `endpoints` **must** be on the same origin as the definition, so a definition can't send a person's site or sign-in somewhere else.
 
 ## Capabilities
 
@@ -51,10 +67,12 @@ Each capability is an object with `available` and, where it applies, its paramet
 | Capability         | Parameters                                            | Meaning                                                                                                                                                                        |
 | ------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `authenticate`     | `methods`: `oauth2-pkce`, `token`, `provider`         | Sign in with this provider. `oauth2-pkce` is the native connect flow below; `token` is a token from the provider; `provider` is the provider's own sign-in through an adapter. |
-| `beam`             | `versioned`                                           | Store a copy that can be pulled back to a Workbench. `versioned` means earlier copies are kept too.                                                                            |
-| `broadcast`        |                                                       | Publish the site live.                                                                                                                                                         |
+| `beam`             | `versioned`, `continuous`                             | Store a copy that can be pulled back to a Workbench. `versioned` means earlier copies are kept too. `continuous` means it takes a copy on every save.                          |
+| `broadcast`        | `continuous`                                          | Publish the site live. `continuous` means it takes a relaunch on every save.                                                                                                   |
 | `preview`          |                                                       | Optional and uncommon: a private copy running on this host before launch, for hosts whose environment differs from the Workbench.                                              |
 | `privateBroadcast` | `methods`: `password`, `identity-provider`, `network` | Publish to a restricted audience, and how the host restricts it.                                                                                                               |
+| `visitorSignIn`    | `methods`: `password`, `identity-provider`            | A public site where visitors may sign in without having to, for example so their progress is kept.                                                                             |
+| `syndicate`        | `targets`: `name`, `owner`, `url`, `takeDown`         | Every launch here is also copied by the host to each target listed.                                                                                                            |
 | `liveRuntime`      | `runtimes`: `nodejs`, `php`                           | Runs live code and plugins, not only static files.                                                                                                                             |
 | `addresses`        | `modes`: see below                                    | How a launched site gets its address.                                                                                                                                          |
 | `takeDown`         | `level`: `self-serve`, `by-request`, `permanent`      | Who can take a launched site down.                                                                                                                                             |
@@ -63,9 +81,11 @@ Rules:
 
 - **Beam means pull-back.** A Waypoint that declares `beam` **must** be able to hand any stored copy back to a Workbench. Retrieving is not a separate capability. A host that keeps what it built from only for its own rollback, and can't return it, declares `beam: { "available": false }`; with `broadcast` available it is a valid launch-only Waypoint.
 - **Importing from a public URL is an import, not a Waypoint capability.**
-- **Launching needs an address and a take-down level.** When `broadcast` is available, `addresses` and `takeDown` are required. When it isn't, `addresses`, `takeDown`, and an available `preview`, `privateBroadcast` or `liveRuntime` **must not** be declared.
+- **Launching needs an address and a take-down level.** When `broadcast` is available, `addresses` and `takeDown` are required. When it isn't, `addresses`, `takeDown`, and an available `preview`, `privateBroadcast`, `visitorSignIn`, `syndicate` or `liveRuntime` **must not** be declared.
 - **Preview has its own endpoint.** When `preview` is available, `endpoints.preview` is required; when it isn't, it **must not** be listed.
 - **Live runtime names its runtimes.** A Workbench **must not** send a site whose plugins need a runtime the Waypoint doesn't list. A Waypoint with `liveRuntime` is in the higher security tier: it runs code that came with the site.
+- **Continuous means it can be wired.** A Workbench **may** send to a Waypoint automatically on every save (see [Wiring](#wiring)) only when its `beam` or `broadcast` declares `continuous`. Anything else is sent only when a person asks.
+- **Syndication is declared, not hidden.** A host with `syndicate` copies a launch only to the targets it lists, and a Workbench shows every target before launch. The take-down level shown is the weakest among the Waypoint's own and its targets', so a target that keeps copies for good shows the launch as `permanent`. The canonical address is set by the Workbench in the site before it is sent; the host **must** carry it unchanged onto every copy and **must not** replace it with one of its own. A syndicating launch's job result lists every address reached in `urls`.
 - **Everyday staging is a shared Workbench,** a private space where a group works on a site before launching it. `preview` is only for hosts that can't be represented by a Workbench.
 
 Address modes:
@@ -88,6 +108,24 @@ Take-down levels, shown on the launch screen before launching:
 
 Copies outside any host's control, like caches and web archives, are a caveat at every level.
 
+## Showing Waypoints
+
+A Workbench shows Waypoints grouped by supplier, with each Waypoint's capability icons. Its tags for filtering and search come from what the definition declares, never from text the supplier writes, so a tag can't claim more than the Waypoint does:
+
+| Tag         | Shown when                            |
+| ----------- | ------------------------------------- |
+| Backup      | `beam` is available                   |
+| Launch      | `broadcast` is available              |
+| Private     | `privateBroadcast` is available       |
+| Sign-in     | `visitorSignIn` is available          |
+| Cookieless  | `visitorTracking.cookieless` is true  |
+| Syndicates  | `syndicate` is available              |
+| Automatic   | `beam` or `broadcast` is `continuous` |
+| Live code   | `liveRuntime` is available            |
+| This device | `dataLocation` is `device`            |
+
+`identity.keywords` only widens search. A supplier can't mark itself preferred, official or recommended. A Workbench marks preferred Waypoints from its own install settings, for example an institution's HAXiam admin choosing its own supplier, or from the trust lists it trusts. Waypoints the install turned off aren't shown at all.
+
 ## Limits, tiers and the capabilities check
 
 A Waypoint is one entry even when its provider has several tiers. The definition's `limits` and `capabilities` are the baseline anyone gets without signing in. After sign-in, a Workbench calls `GET connect.capabilities`, which answers with the account's tier, its limits and any capabilities that differ ([`schemas/capabilities-check.schema.json`](schemas/capabilities-check.schema.json)). Fields in the answer replace the baseline for that account; fields left out keep it. When an account upgrades, the next check reports it, with no change in HAX.
@@ -96,7 +134,7 @@ A Workbench **should** check a site against the account's limits before sending 
 
 ## Trust
 
-hax.cloud is not the only authority. A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.json)) is a signed list of Waypoints its publisher certifies, and each HAX install chooses which lists it trusts.
+hax.cloud is not the only authority. A **trust list** ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.json)) is a signed list of Waypoint suppliers, and of single Waypoints, that its publisher certifies, and each HAX install chooses which lists it trusts.
 
 | Where the Waypoint is listed  | Shown as                                          |
 | ----------------------------- | ------------------------------------------------- |
@@ -104,9 +142,11 @@ hax.cloud is not the only authority. A **trust list** ([`schemas/trust-list.sche
 | On an organization's list     | Certified for that organization's people          |
 | On no list the install trusts | A warning before connecting, with no extra limits |
 
-- Each entry names a Waypoint's `machineName`, where its definition is served, and the `sha256` of the definition: SHA-256, in hex, of the definition's RFC 8785 canonical JSON with any top-level `$schema` member left out. A definition that changes is no longer certified until the list is reissued.
+- A **supplier entry** names the supplier (`supplier`, its `machineName`) and where its file is served (`definition`). Certification covers the supplier's origin and every Waypoint its file lists, as Kit suppliers are certified. `sha256` is optional and pins one exact version of the file when the publisher wants that.
+- A **Waypoint entry** names a Waypoint's `machineName`, where its definition is served, and the `sha256` of the definition: SHA-256, in hex, of the definition's RFC 8785 canonical JSON with any top-level `$schema` member left out. A definition that changes is no longer certified until the list is reissued.
 - `signature` is Ed25519 over the RFC 8785 canonical JSON of the list without its `signature` (and `$schema`) members, base64url encoded. `publisher.key` is the raw 32-byte public key, base64url encoded. A Workbench **must** verify the signature with the key it was configured with for that list, not only the key inside the list.
 - A list past its `expires` time **must** be treated as untrusted.
+- **Changes are approved again.** A Workbench keeps, for each supplier a person (or their install's admin) connected, the hash of the supplier file they approved. When the file changes, anything that adds to what a supplier can do waits until it is approved again, the way an app asks again when it wants more access. That covers a new Waypoint, a capability that becomes available or gains a method, runtime, address mode or target, a weaker take-down level, `cookieless` turning off and tracking turning on. The Workbench shows what changed. Waypoints that didn't change keep working meanwhile. Removals and narrowing apply without asking.
 - The hax.cloud list is approval-only. Anyone can still run their own Waypoint, or their own edition of hax.cloud with its own list, and connect to it.
 
 ### Supported Waypoints
@@ -119,6 +159,7 @@ A Workbench builds its "Publish to" list from the definitions named in the trust
 
 - **Data location.** An institution can require a location (for example EU-only hosting). Waypoints that don't match are flagged or hidden for its people. `unknown` never matches a requirement.
 - **Visitor tracking.** When `tracks` is true, HAX can add a consent notice to sites launched there.
+- **Cookieless.** When `visitorTracking.cookieless` is true, sites launched there set and read no cookies: the host removes cookies from requests before they reach a site, and from anything a site sends back. The only cookies kept are the host's own sign-in cookie for `visitorSignIn` or `privateBroadcast`, set on the site's own host and nowhere broader. A cookieless Waypoint can't list `cookies` in `kinds`.
 - **Cost.** Shown as a badge linking to `identity.plans`.
 - **Platform release.** The health answer **may** carry `release`, the HAX platform release the host builds and serves sites with, in the same form as a job's `result.release` (for example `26.12.0`). A Workbench **should** warn before launching a site made on a newer release than the host's. It is in the health answer and not the definition on purpose: a trust list pins the definition's hash, and a host upgrades its release far more often than it changes what it is, so a release in the definition would end its certification at every upgrade. A host that uses different releases for different sites leaves it out.
 - **Status.** A Workbench calls `status.health` before a launch and stops with a plain message when the answer isn't 200. The body follows [`schemas/health.schema.json`](schemas/health.schema.json).
@@ -173,6 +214,7 @@ OAuth 2.0 authorization code with PKCE (`S256`), as a public client with no secr
 - A **site archive** is a gzip-compressed tar (`Content-Type: application/gzip`) of a HAX site folder, with `site.json` at its root.
 - `POST` calls that send a site **should** carry an `Idempotency-Key` header; a host **must** treat a repeated key for the same account as the same request.
 - A **preview** address is private: the host **must not** list it or let it be indexed, and it stops working at `expires`. It either carries an unguessable part or needs the person's sign-in. A preview never changes what is live.
+- A **syndicating launch** (`syndicate` available) **should** list every address reached in `result.urls`, the host's own first, marking with `canonical` the one that matches the canonical address the site was sent with. `result.url` stays the host's own.
 - **Jobs** move through `queued`, `working`, then `done`, `failed` or `cancelled`. `step` is a plain-language line for what the host is doing now and `progress` lists the steps so far. A `failed` job has an `error` a person can read; a `done` job has a `result`.
 - A job **may** also say how far it is, so a Workbench can show it alongside its own jobs:
   - `steps` names the steps this kind of job goes through on this host, in order. A `progress` line that matches one of them shows how far the job is ("step 2 of 5"). Other `progress` lines are allowed.
@@ -187,7 +229,8 @@ What every native Waypoint keeps true:
 
 - **Only listed websites are answered.** The API (everything but the definition and health check) answers only origins its operator allowed, or a request with no `Origin` that carries a terminal pass. The approval page refuses a `redirect_uri` on any origin but those and a loopback address (see [Connecting](#connecting)).
 - **No secrets in the Workbench.** Sign-in is PKCE with no client secret. Access tokens are short-lived (minutes, not days), and only work from the origin they were issued to; a terminal pass only works without one. The Workbench holds them in memory only: never stored, never logged.
-- **One origin.** Every URL a definition lists is on the definition's own origin.
+- **One origin.** Every URL a definition lists is on the origin its supplier file is served from.
+- **Nothing goes where it wasn't declared.** A host copies a site only to the syndication targets its definition lists, and a Workbench uses a Waypoint only as its approved supplier file describes it.
 - **Nothing is served as it arrived.** Every archive is checked against the HAX site schema (JSON Outline Schema) and sanitized before it is stored or built, custom themes included. Limits are enforced by the host, not only checked by the Workbench.
 - **Live code is a higher tier.** A host with `liveRuntime` runs code that came with a site and **must** isolate each site from the others and from the host.
 
@@ -195,10 +238,22 @@ What every native Waypoint keeps true:
 
 `waypoint` is the spec's major version. Within a major version, changes only add optional fields or new enum values; a Workbench **must** ignore what it doesn't recognize in responses. A change that would invalidate existing definitions is a new major version.
 
+## Wiring
+
+A Workbench can send to Waypoints when a person asks, and also automatically on every save. A site can be wired to several Waypoints at once: for example, kept in sync on this computer, backed up to a GitHub repository, launched to a course Waypoint, and launched to GitHub Pages only when its owner asks. Wiring lives in the Workbench and the site, not in this spec. A Workbench refers to each Waypoint as `<supplier machineName>#<id>`, wires automatic sending only to Waypoints whose `beam` or `broadcast` is `continuous`, and **may** take defaults from its install, such as an institution's admin wiring every site to its own archive. Where wiring is stored and how it is shown is tracked in https://github.com/haxtheweb/issues.
+
 ## Kits and Kit suppliers are a separate contract
 
-Waypoints are where a site goes. A **Kit** is where a site starts, and a **Kit supplier** is a service that makes them, such as the GeoCities Generator (https://geocities-generator.net/). A supplier is not a Waypoint: it hands a finished site to a Workbench through the Open in HAX handoff (https://github.com/haxtheweb/issues/issues/3405), or ships a file Kit as a plugin of `kind: pack` (https://github.com/haxtheweb/haxcms-plugins). Secure channels for supplier Kits are tracked in https://github.com/haxtheweb/issues/issues/3449.
+The two contracts have the same shape:
+
+| Starts a site                    | Where a site goes                     |
+| -------------------------------- | ------------------------------------- |
+| Kit                              | Waypoint                              |
+| Kit supplier                     | Waypoint supplier                     |
+| `/.well-known/kit-supplier.json` | `/.well-known/waypoint-supplier.json` |
+
+Waypoints are where a site goes. A **Kit** is where a site starts, and a **Kit supplier** is a service that makes them, such as the GeoCities Generator (https://geocities-generator.net/). A Kit supplier is not a Waypoint supplier: it hands a finished site to a Workbench through the Open in HAX handoff (https://github.com/haxtheweb/issues/issues/3405), or ships a file Kit as a plugin of `kind: pack` (https://github.com/haxtheweb/haxcms-plugins). Secure channels for supplier Kits are tracked in https://github.com/haxtheweb/issues/issues/3449.
 
 ## Running your own Waypoint
 
-Serve a definition that validates against [`schemas/waypoint.schema.json`](schemas/waypoint.schema.json) at `/.well-known/waypoint.json`, answer the calls your capabilities need, and keep the security invariants. [`examples/definitions/sample-campus.json`](examples/definitions/sample-campus.json) is a launch-only static host and [`examples/definitions/hax-lite.json`](examples/definitions/hax-lite.json) a hosted HAXcms with a live runtime. To check it, run the conformance suite in [`tests/conformance/`](tests/conformance/) against it: `npm run conformance -- --url https://<your host>`. To be listed on hax.cloud or an organization's list, ask that list's publisher to certify it.
+Serve a supplier file that validates against [`schemas/waypoint-supplier.schema.json`](schemas/waypoint-supplier.schema.json) at `/.well-known/waypoint-supplier.json`, listing each Waypoint you offer, answer the calls their capabilities need, and keep the security invariants. [`examples/suppliers/sample-campus.json`](examples/suppliers/sample-campus.json) supplies several Waypoints from one campus. [`examples/definitions/sample-campus.json`](examples/definitions/sample-campus.json) is a launch-only static host and [`examples/definitions/hax-lite.json`](examples/definitions/hax-lite.json) a hosted HAXcms with a live runtime. To check a Waypoint, run the conformance suite in [`tests/conformance/`](tests/conformance/) against it (it reads `/.well-known/waypoint.json` or `--definition` for now; reading supplier files is to follow): `npm run conformance -- --url https://<your host>`. To be listed on hax.cloud or an organization's list, ask that list's publisher to certify it.

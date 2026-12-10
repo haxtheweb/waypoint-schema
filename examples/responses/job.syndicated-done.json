@@ -1,0 +1,39 @@
+{
+  "job": {
+    "id": "f6e5d4c3b2a1",
+    "kind": "broadcast",
+    "site": "open-house",
+    "state": "done",
+    "step": null,
+    "progress": [
+      "Checking and sanitizing the upload",
+      "Building",
+      "Live",
+      "Copied to Campus news feed",
+      "Copied to Library web archive"
+    ],
+    "result": {
+      "site": "open-house",
+      "url": "https://open-house.sites.example.edu/",
+      "release": "26.12.0",
+      "live": true,
+      "urls": [
+        {
+          "url": "https://open-house.sites.example.edu/",
+          "canonical": true
+        },
+        {
+          "url": "https://news.example.edu/open-house/",
+          "target": "Campus news feed",
+          "canonical": false
+        },
+        {
+          "url": "https://archive.example.edu/sites.example.edu/open-house/",
+          "target": "Library web archive",
+          "canonical": false
+        }
+      ]
+    },
+    "error": null
+  }
+}
