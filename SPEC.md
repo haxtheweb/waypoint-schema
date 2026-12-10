@@ -27,11 +27,16 @@ HAX tells the story as a build that scales from a model rocket kit to a space ag
 
 A supplier lists its Waypoints in one **supplier file**, validated by [`schemas/waypoint-supplier.schema.json`](schemas/waypoint-supplier.schema.json). It names the supplier (`identity`, shaped like a Waypoint's, plus an optional `source` link to its code) and lists each Waypoint as an `id` and its full `definition`. An example is [`examples/suppliers/sample-campus.json`](examples/suppliers/sample-campus.json): one campus supplying public, open course material, course-only, news and archive Waypoints.
 
-- **Where it's served.** A native supplier **must** serve its file at `/.well-known/waypoint-supplier.json`, as `application/json` with `Access-Control-Allow-Origin: *`, even when it supplies one Waypoint. A Workbench reads that first. Within version 1, a host may also keep serving a single definition at `/.well-known/waypoint.json`, and a Workbench that finds no supplier file reads that and treats it as a supplier of one.
+Suppliers come two ways:
+
+- **Built-in suppliers** ship with HAX itself, as a pack an install turns on: this computer, Google Drive, Box, GitHub, Surge and other adapters and HAX-run bridges. Their supplier files come with HAX and are not fetched. Shipping with HAX is what makes them trusted, and an install turning one on approves it. An update to the pack that adds capability is approved again like any other change (see [Trust](#trust)).
+- **Hosted suppliers** are found by address: an institution's own host such as a campus Waypoint, or anyone running their own. The rules below for where the file is served apply to them.
+
+- **Where it's served.** A hosted supplier **must** serve its file at `/.well-known/waypoint-supplier.json`, as `application/json` with `Access-Control-Allow-Origin: *`, even when it supplies one Waypoint. A Workbench reads that first. Within version 1, a host may also keep serving a single definition at `/.well-known/waypoint.json`, and a Workbench that finds no supplier file reads that and treats it as a supplier of one.
 - **Names.** Each `id` is unique within its supplier. A Workbench and a site refer to a Waypoint as `<supplier machineName>#<id>`, for example `sites.example.edu#course`.
 - **One origin.** Every URL any of its Waypoints lists in `connect`, `status` or `endpoints` **must** be on the origin the supplier file is served from.
 - **One sign-in.** Every Waypoint in one supplier file that signs in with `oauth2-pkce` **must** list the same `connect.authorize` and `connect.token`. A Workbench signs a person in to a supplier once and uses that for all of its Waypoints.
-- **Adapters.** Waypoints that HAX carries code for, such as this computer, are supplied by HAX itself and listed the same way.
+- **Install control.** An install **may** turn off any supplier, built-in or hosted, and any single Waypoint within one. A multi-tenant install such as HAXiam lets its admin decide which Waypoints its people see, for example only the institution's own supplier plus this computer. A person can't turn back on what their install turned off.
 
 ## The definition
 
@@ -119,7 +124,7 @@ A Workbench shows Waypoints grouped by supplier, with each Waypoint's capability
 | Live code   | `liveRuntime` is available            |
 | This device | `dataLocation` is `device`            |
 
-`identity.keywords` only widens search. A supplier can't mark itself preferred, official or recommended. A Workbench marks preferred Waypoints from its own install settings, for example an institution's HAXiam admin choosing its own supplier, or from the trust lists it trusts. An install **may** limit its people to the suppliers its admin approved.
+`identity.keywords` only widens search. A supplier can't mark itself preferred, official or recommended. A Workbench marks preferred Waypoints from its own install settings, for example an institution's HAXiam admin choosing its own supplier, or from the trust lists it trusts. Waypoints the install turned off aren't shown at all.
 
 ## Limits, tiers and the capabilities check
 
