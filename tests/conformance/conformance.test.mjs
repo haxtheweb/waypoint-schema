@@ -22,7 +22,14 @@ async function fakeHost(faults = {}) {
       res.end(JSON.stringify(body));
     };
     const authorized = req.headers.authorization === `Bearer ${TOKEN}`;
+    if (url.pathname === "/.well-known/waypoint-supplier.json") {
+      if (faults.noSupplier) return send(404, { error: "Not found" });
+      return send(200, supplier(origin, faults), {
+        "access-control-allow-origin": "*",
+      });
+    }
     if (url.pathname === "/.well-known/waypoint.json") {
+      if (faults.noWaypointJson) return send(404, { error: "Not found" });
       const d = definition(origin, faults);
       return send(200, d, {
         ...(faults.noCors ? {} : { "access-control-allow-origin": "*" }),
@@ -138,6 +145,41 @@ function definition(origin, faults) {
   return d;
 }
 
+// The fake host as a supplier of two Waypoints: the one above, and an archive
+// on its own paths with the same sign-in.
+function supplier(origin, faults) {
+  const sites = definition(origin, faults);
+  const archive = structuredClone(sites);
+  archive.identity = { ...archive.identity, name: "Fake archive" };
+  archive.endpoints = {
+    site: `${origin}/api/v1/archive/sites/{name}`,
+    beams: `${origin}/api/v1/archive/sites/{name}/beams`,
+    beam: `${origin}/api/v1/archive/sites/{name}/beams/{beam}`,
+    jobs: `${origin}/api/v1/jobs/{id}`,
+  };
+  archive.capabilities.broadcast = { available: false };
+  delete archive.capabilities.addresses;
+  delete archive.capabilities.takeDown;
+  archive.capabilities.beam = { available: true, versioned: true };
+  if (faults.supplierCrossOrigin)
+    archive.endpoints.jobs = "https://elsewhere.example/api/v1/jobs/{id}";
+  if (faults.supplierTwoSignIns)
+    archive.connect = {
+      ...archive.connect,
+      token: `${origin}/archive/connect/token`,
+    };
+  if (faults.supplierBeamMismatch) delete archive.endpoints.beam;
+  const waypoints = [
+    { id: "sites", definition: sites },
+    { id: faults.supplierDupIds ? "sites" : "archive", definition: archive },
+  ];
+  return {
+    waypointSupplier: 1,
+    identity: { name: "Fake", machineName: "fake.localhost", owner: "Tests" },
+    waypoints,
+  };
+}
+
 async function run(faults, extra = {}) {
   const host = await fakeHost(faults);
   try {
@@ -199,7 +241,55 @@ test("plain http is refused unless --allow-http-localhost", async () => {
   assert.equal(results["definition.https"].status, "fail");
 });
 
+test("a host serving only its supplier file is tested on its first Waypoint", async () => {
+  const results = await run({ noWaypointJson: true });
+  assert.equal(results["definition.served"].status, "pass");
+  assert.equal(results["broadcast.launched"].status, "pass");
+});
+
+test("a host with no supplier file fails supplier.served, and its definition is still tested", async () => {
+  const results = await run({ noSupplier: true });
+  assert.equal(results["supplier.served"].status, "fail");
+  for (const id of ["supplier.valid", "supplier.names", "supplier.one-origin"])
+    assert.equal(results[id].status, "skip", id);
+  assert.equal(results["definition.valid"].status, "pass");
+});
+
+test("--waypoint tests one Waypoint from the supplier file", async () => {
+  const results = await run({}, { waypoint: "archive" });
+  assert.equal(results["definition.served"].status, "pass");
+  assert.equal(results["definition.valid"].status, "pass");
+  assert.equal(
+    results["broadcast.accepted"].status,
+    "skip",
+    "the archive can't broadcast",
+  );
+  const missing = await run({}, { waypoint: "nope" });
+  assert.equal(missing["definition.served"].status, "fail");
+  assert.match(missing["definition.served"].detail[0], /no Waypoint "nope"/);
+});
+
+test("with only --definition (a bridge), the supplier cases are skipped", async () => {
+  const host = await fakeHost({});
+  try {
+    const { results } = await runConformance({
+      definitionUrl: `${host.origin}/.well-known/waypoint.json`,
+      allowHttpLocalhost: true,
+    });
+    const byId = Object.fromEntries(results.map((r) => [r.id, r]));
+    assert.equal(byId["supplier.served"].status, "skip");
+    assert.match(byId["supplier.served"].detail[0], /needs --url/);
+    assert.equal(byId["definition.valid"].status, "pass");
+  } finally {
+    await host.close();
+  }
+});
+
 const broken = [
+  ["supplierDupIds", "supplier.names"],
+  ["supplierCrossOrigin", "supplier.one-origin"],
+  ["supplierTwoSignIns", "supplier.one-sign-in"],
+  ["supplierBeamMismatch", "supplier.each-waypoint"],
   ["noCors", "definition.served"],
   ["textPlain", "definition.served"],
   ["invalid", "definition.valid"],
