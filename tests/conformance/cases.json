@@ -15,12 +15,49 @@
       "cancelled": 2
     },
     "endStates": ["done", "failed", "cancelled"],
-    "missingJobId": "conformance-no-such-job"
+    "missingJobId": "conformance-no-such-job",
+    "supplierWellKnown": "/.well-known/waypoint-supplier.json"
   },
   "cases": [
     {
+      "id": "supplier.served",
+      "title": "The supplier file is served at /.well-known/waypoint-supplier.json, as application/json, with Access-Control-Allow-Origin: *",
+      "spec": "SPEC.md#waypoint-suppliers",
+      "needs": ["url"]
+    },
+    {
+      "id": "supplier.valid",
+      "title": "The supplier file is valid against schemas/waypoint-supplier.schema.json",
+      "spec": "SPEC.md#waypoint-suppliers",
+      "needs": ["supplier"]
+    },
+    {
+      "id": "supplier.names",
+      "title": "Each Waypoint's id is unique within its supplier",
+      "spec": "SPEC.md#waypoint-suppliers",
+      "needs": ["supplier"]
+    },
+    {
+      "id": "supplier.one-origin",
+      "title": "Every URL any Waypoint lists in connect, status or endpoints is on the supplier file's origin",
+      "spec": "SPEC.md#waypoint-suppliers",
+      "needs": ["supplier"]
+    },
+    {
+      "id": "supplier.one-sign-in",
+      "title": "Every Waypoint that signs in with oauth2-pkce lists the same connect.authorize and connect.token",
+      "spec": "SPEC.md#waypoint-suppliers",
+      "needs": ["supplier"]
+    },
+    {
+      "id": "supplier.each-waypoint",
+      "title": "Each Waypoint in the file uses https and declares capabilities that match its endpoints",
+      "spec": "SPEC.md#waypoint-suppliers",
+      "needs": ["supplier"]
+    },
+    {
       "id": "definition.served",
-      "title": "The definition is served at /.well-known/waypoint.json, as application/json, with Access-Control-Allow-Origin: *",
+      "title": "The Waypoint under test: its definition at /.well-known/waypoint.json (application/json, Access-Control-Allow-Origin: *), or the one --waypoint names in the supplier file",
       "spec": "SPEC.md#the-definition"
     },
     {
