@@ -124,6 +124,76 @@ function listedUrls(definition) {
   return out;
 }
 
+// The checks a definition's text can answer by itself, used for the Waypoint
+// under test and for each Waypoint in a supplier file.
+const isAvailable = (definition, name) =>
+  Boolean(definition?.capabilities?.[name]?.available);
+
+function httpsProblems(definition, definitionUrl, allowHttpLocalhost) {
+  return [definitionUrl, ...listedUrls(definition).map((u) => u.url)]
+    .filter(Boolean)
+    .map((u) => schemeProblem(u, allowHttpLocalhost))
+    .filter(Boolean);
+}
+
+function originProblems(definition, home) {
+  return listedUrls(definition)
+    .filter(({ url: u }) => {
+      try {
+        return new URL(u).origin !== home;
+      } catch {
+        return true;
+      }
+    })
+    .map(({ where, url: u }) => `${where} (${u}) is not on ${home}`);
+}
+
+function capabilityProblems(d) {
+  const e = d.endpoints || {};
+  const problems = [];
+  if (isAvailable(d, "beam")) {
+    for (const key of ["beams", "beam"])
+      if (!e[key])
+        problems.push(`beam is available but endpoints.${key} is missing`);
+  } else {
+    for (const key of ["beams", "beam"])
+      if (e[key])
+        problems.push(`endpoints.${key} is listed but beam is not available`);
+  }
+  if (isAvailable(d, "broadcast") && !e.broadcast)
+    problems.push("broadcast is available but endpoints.broadcast is missing");
+  if (!isAvailable(d, "broadcast") && e.broadcast)
+    problems.push(
+      "endpoints.broadcast is listed but broadcast is not available",
+    );
+  const methods = d.capabilities?.authenticate?.methods || [];
+  if (d.connect && !methods.includes("oauth2-pkce"))
+    problems.push(
+      "connect is listed but authenticate.methods has no oauth2-pkce",
+    );
+  if (!d.connect && methods.includes("oauth2-pkce"))
+    problems.push(
+      "authenticate.methods has oauth2-pkce but there is no connect block",
+    );
+  return problems;
+}
+
+// What one header check found wrong with a well-known file's answer.
+function servedProblems(got) {
+  const problems = [];
+  if (got.status !== 200) problems.push(`answered ${got.status}, not 200`);
+  const type = String(got.headers.get("content-type") || "")
+    .split(";")[0]
+    .trim();
+  if (type !== expect.contentType)
+    problems.push(`Content-Type is "${type}", not ${expect.contentType}`);
+  if (got.headers.get("access-control-allow-origin") !== expect.allowOrigin)
+    problems.push(
+      `Access-Control-Allow-Origin is "${got.headers.get("access-control-allow-origin")}", not ${expect.allowOrigin}`,
+    );
+  return problems;
+}
+
 const fill = (template, values) =>
   template.replace(/\{(name|id|beam)\}/g, (_, key) =>
     encodeURIComponent(values[key] ?? ""),
@@ -156,6 +226,7 @@ export async function runConformance(options) {
     connectToken,
     origin,
     site,
+    waypoint,
     allowHttpLocalhost = false,
     timeoutMs = 120000,
     pollMs = 250,
@@ -173,14 +244,22 @@ export async function runConformance(options) {
     );
   };
   const auth = (pass) => (pass ? { authorization: `Bearer ${pass}` } : {});
-  const available = (name) =>
-    Boolean(state.definition?.capabilities?.[name]?.available);
+  const available = (name) => isAvailable(state.definition, name);
+  const supplierWaypoints = () =>
+    Array.isArray(state.supplier?.waypoints)
+      ? state.supplier.waypoints.filter((w) => w && typeof w === "object")
+      : [];
 
-  // Why a case can't run, or null when it can.
-  function missing(needs = []) {
-    if (!state.definition)
+  // Why a case can't run, or null when it can. The supplier cases and
+  // definition.served don't need a definition already read.
+  function missing(needs = [], standalone = false) {
+    if (!standalone && !state.definition)
       return "needs the definition, which could not be read";
     for (const need of needs) {
+      if (need === "url" && !url)
+        return "needs --url: the supplier file is read from the host's origin";
+      if (need === "supplier" && !state.supplier)
+        return "needs the supplier file, which could not be read";
       if (need === "connect" && !state.definition.connect)
         return "the definition has no connect block";
       if (need === "connectToken" && !connectToken)
@@ -195,21 +274,87 @@ export async function runConformance(options) {
   }
 
   const checks = {
+    async "supplier.served"() {
+      const target = new URL(expect.supplierWellKnown, url).toString();
+      state.supplierUrl = target;
+      const got = await request(target);
+      const problems = servedProblems(got);
+      if (got.status === 200 && got.body && typeof got.body === "object")
+        state.supplier = got.body;
+      else if (got.status === 200) problems.push("the body is not JSON");
+      return problems;
+    },
+    async "supplier.valid"() {
+      return check("waypoint-supplier", state.supplier);
+    },
+    async "supplier.names"() {
+      const seen = new Set();
+      const problems = [];
+      for (const w of supplierWaypoints()) {
+        if (seen.has(w.id)) problems.push(`the id "${w.id}" is listed twice`);
+        seen.add(w.id);
+      }
+      return problems;
+    },
+    async "supplier.one-origin"() {
+      const home = new URL(state.supplierUrl).origin;
+      return supplierWaypoints().flatMap((w) =>
+        originProblems(w.definition || {}, home).map((p) => `${w.id}: ${p}`),
+      );
+    },
+    async "supplier.one-sign-in"() {
+      const signing = supplierWaypoints().filter((w) =>
+        (w.definition?.capabilities?.authenticate?.methods || []).includes(
+          "oauth2-pkce",
+        ),
+      );
+      if (signing.length < 2) return [];
+      const [first, ...rest] = signing;
+      const problems = [];
+      for (const w of rest)
+        for (const key of ["authorize", "token"])
+          if (w.definition.connect?.[key] !== first.definition.connect?.[key])
+            problems.push(
+              `${w.id}: connect.${key} (${w.definition.connect?.[key]}) is not ${first.id}'s (${first.definition.connect?.[key]})`,
+            );
+      return problems;
+    },
+    async "supplier.each-waypoint"() {
+      const all = supplierWaypoints();
+      if (!all.length) return ["the supplier file lists no Waypoints"];
+      return all.flatMap((w) =>
+        [
+          ...httpsProblems(w.definition || {}, null, allowHttpLocalhost),
+          ...capabilityProblems(w.definition || {}),
+        ].map((p) => `${w.id}: ${p}`),
+      );
+    },
     async "definition.served"() {
+      // One Waypoint from the supplier file, by its id.
+      if (waypoint && !definitionUrl) {
+        if (!state.supplier)
+          return [
+            `--waypoint ${waypoint} needs the supplier file, which could not be read`,
+          ];
+        const found = supplierWaypoints().find((w) => w.id === waypoint);
+        if (!found)
+          return [`the supplier file lists no Waypoint "${waypoint}"`];
+        state.definition = found.definition;
+        state.definitionUrl = state.supplierUrl;
+        return [];
+      }
       const target = definitionUrl || new URL(expect.wellKnown, url).toString();
       state.definitionUrl = target;
       const got = await request(target);
-      const problems = [];
-      if (got.status !== 200) problems.push(`answered ${got.status}, not 200`);
-      const type = String(got.headers.get("content-type") || "")
-        .split(";")[0]
-        .trim();
-      if (type !== expect.contentType)
-        problems.push(`Content-Type is "${type}", not ${expect.contentType}`);
-      if (got.headers.get("access-control-allow-origin") !== expect.allowOrigin)
-        problems.push(
-          `Access-Control-Allow-Origin is "${got.headers.get("access-control-allow-origin")}", not ${expect.allowOrigin}`,
-        );
+      // A host may serve only its supplier file (SPEC: "may also keep
+      // serving" waypoint.json). Then its first Waypoint is the one tested.
+      const first = supplierWaypoints()[0];
+      if (!definitionUrl && got.status === 404 && first?.definition) {
+        state.definition = first.definition;
+        state.definitionUrl = state.supplierUrl;
+        return [];
+      }
+      const problems = servedProblems(got);
       if (got.body && typeof got.body === "object") state.definition = got.body;
       else problems.push("the body is not JSON");
       return problems;
@@ -221,24 +366,17 @@ export async function runConformance(options) {
       return problems;
     },
     async "definition.https"() {
-      return [
+      return httpsProblems(
+        state.definition,
         state.definitionUrl,
-        ...listedUrls(state.definition).map((u) => u.url),
-      ]
-        .map((u) => schemeProblem(u, allowHttpLocalhost))
-        .filter(Boolean);
+        allowHttpLocalhost,
+      );
     },
     async "definition.same-origin"() {
-      const home = new URL(state.definitionUrl).origin;
-      return listedUrls(state.definition)
-        .filter(({ url: u }) => {
-          try {
-            return new URL(u).origin !== home;
-          } catch {
-            return true;
-          }
-        })
-        .map(({ where, url: u }) => `${where} (${u}) is not on ${home}`);
+      return originProblems(
+        state.definition,
+        new URL(state.definitionUrl).origin,
+      );
     },
     async "health.answers"() {
       const target = state.definition.status?.health;
@@ -251,38 +389,7 @@ export async function runConformance(options) {
       return problems;
     },
     async "capabilities.consistent"() {
-      const d = state.definition;
-      const e = d.endpoints || {};
-      const problems = [];
-      if (available("beam")) {
-        for (const key of ["beams", "beam"])
-          if (!e[key])
-            problems.push(`beam is available but endpoints.${key} is missing`);
-      } else {
-        for (const key of ["beams", "beam"])
-          if (e[key])
-            problems.push(
-              `endpoints.${key} is listed but beam is not available`,
-            );
-      }
-      if (available("broadcast") && !e.broadcast)
-        problems.push(
-          "broadcast is available but endpoints.broadcast is missing",
-        );
-      if (!available("broadcast") && e.broadcast)
-        problems.push(
-          "endpoints.broadcast is listed but broadcast is not available",
-        );
-      const methods = d.capabilities?.authenticate?.methods || [];
-      if (d.connect && !methods.includes("oauth2-pkce"))
-        problems.push(
-          "connect is listed but authenticate.methods has no oauth2-pkce",
-        );
-      if (!d.connect && methods.includes("oauth2-pkce"))
-        problems.push(
-          "authenticate.methods has oauth2-pkce but there is no connect block",
-        );
-      return problems;
+      return capabilityProblems(state.definition);
     },
     async "capabilities.check"() {
       const got = await request(state.definition.connect.capabilities, {
@@ -420,17 +527,11 @@ export async function runConformance(options) {
   };
 
   for (const item of cases) {
-    const why = item.id === "definition.served" ? null : missing(item.needs);
+    const standalone =
+      item.id === "definition.served" || item.id.startsWith("supplier.");
+    const why = missing(item.needs, standalone);
     if (why) {
       results.push({ ...item, status: "skip", detail: [why] });
-      continue;
-    }
-    if (item.id !== "definition.served" && !state.definition) {
-      results.push({
-        ...item,
-        status: "skip",
-        detail: ["needs the definition"],
-      });
       continue;
     }
     let problems;

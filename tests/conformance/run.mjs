@@ -3,6 +3,7 @@
 //
 //   npm run conformance -- --url https://sites.example.edu
 //     [--definition <url>]        a bridge's definition, if not at /.well-known/waypoint.json
+//     [--waypoint <id>]           test this Waypoint from the host's supplier file
 //     [--token <token>]           may launch --site (or WAYPOINT_TOKEN)
 //     [--site <name>]             the site the broadcast cases launch
 //     [--connect-token <token>]   a connected account's access token (or WAYPOINT_CONNECT_TOKEN)
@@ -27,6 +28,7 @@ for (let i = 0; i < args.length; i++) {
   };
   if (arg === "--url") options.url = value();
   else if (arg === "--definition") options.definitionUrl = value();
+  else if (arg === "--waypoint") options.waypoint = value();
   else if (arg === "--token") options.token = value();
   else if (arg === "--site") options.site = value();
   else if (arg === "--connect-token") options.connectToken = value();
