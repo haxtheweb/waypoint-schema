@@ -34,6 +34,16 @@
     "identity": {
       "$ref": "#/$defs/identity"
     },
+    "destination": {
+      "description": "Where this Waypoint puts a site, in a few words people see after an arrow: a host name such as oer.hax.psu.edu, or a place such as Penn State GitLab. A label, not an address a Workbench calls.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "access": {
+      "description": "Who can see a site here, as a label people see: open (anyone), oer (anyone, as open educational material), course (people in a course or institution, after sign-in), private (only people the owner picks), stage (only the owner and their team, before launch), store (nobody: copies are stored, never launched). A label, not a guarantee; it must agree with capabilities, and a supplier must not use one it doesn't enforce. See SPEC.md.",
+      "enum": ["open", "oer", "course", "private", "stage", "store"]
+    },
     "bridge": {
       "description": "Set when calls to this Waypoint pass through a relay run by someone other than the owner, such as HAX's own bridge to Surge. People are shown who runs it.",
       "type": "object",
@@ -363,6 +373,142 @@
           "endpoints": {
             "not": {
               "required": ["preview"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "access open or oer: anyone can see a launched site, so it launches and doesn't restrict who sees it.",
+      "if": {
+        "required": ["access"],
+        "properties": {
+          "access": {
+            "enum": ["open", "oer"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "broadcast": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              },
+              "privateBroadcast": {
+                "properties": {
+                  "available": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "access course or private: the audience is restricted, so the Waypoint declares privateBroadcast.",
+      "if": {
+        "required": ["access"],
+        "properties": {
+          "access": {
+            "enum": ["course", "private"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "required": ["privateBroadcast"],
+            "properties": {
+              "privateBroadcast": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "access stage: a copy only the owner and their team see, so the Waypoint declares preview or privateBroadcast.",
+      "if": {
+        "required": ["access"],
+        "properties": {
+          "access": {
+            "const": "stage"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "anyOf": [
+              {
+                "required": ["preview"],
+                "properties": {
+                  "preview": {
+                    "properties": {
+                      "available": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "required": ["privateBroadcast"],
+                "properties": {
+                  "privateBroadcast": {
+                    "properties": {
+                      "available": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "description": "access store: store-only, so the Waypoint beams and doesn't launch.",
+      "if": {
+        "required": ["access"],
+        "properties": {
+          "access": {
+            "const": "store"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "beam": {
+                "properties": {
+                  "available": {
+                    "const": true
+                  }
+                }
+              },
+              "broadcast": {
+                "properties": {
+                  "available": {
+                    "const": false
+                  }
+                }
+              }
             }
           }
         }

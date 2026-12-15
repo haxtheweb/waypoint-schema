@@ -15,6 +15,8 @@
     "privacy": "https://policies.google.com/privacy",
     "plans": "https://one.google.com/about/plans"
   },
+  "destination": "Google Drive",
+  "access": "store",
   "capabilities": {
     "authenticate": { "available": true, "methods": ["provider"] },
     "beam": { "available": true, "versioned": true },

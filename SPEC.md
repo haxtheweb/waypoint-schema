@@ -47,6 +47,8 @@ Every Waypoint has one definition, validated by [`schemas/waypoint.schema.json`]
 | `waypoint`        | Yes                       | The spec's major version, `1`.                                                                                                                                                                                                                                             |
 | `kind`, `adapter` | `adapter` for adapters    | `native` (default) or `adapter`, and the adapter's name.                                                                                                                                                                                                                   |
 | `identity`        | Yes                       | `name` (shown to people), `machineName` (stable id, usually the domain), `owner` (who runs it), and optionally `description`, `icon`, `author` (who wrote the definition), `url`, `terms`, `privacy`, `plans`, and `keywords` (extra search words, never shown as badges). |
+| `destination`     | No                        | Where it puts a site, in a few words shown after an arrow (`→ oer.hax.psu.edu`, `→ Penn State GitLab`). Up to 120 characters. See [Where it goes and who can see it](#where-it-goes-and-who-can-see-it).                                                                   |
+| `access`          | No                        | Who can see a site there: `open`, `oer`, `course`, `private`, `stage` or `store`. A label that must agree with `capabilities`. See [Where it goes and who can see it](#where-it-goes-and-who-can-see-it).                                                                  |
 | `bridge`          | Bridged Waypoints         | `operator` (who runs the relay between HAX and the provider), and optionally its `url` and `privacy` policy.                                                                                                                                                               |
 | `build`           | No                        | How the host builds sites: `isolated` (true or false). See [Build isolation](#build-isolation).                                                                                                                                                                            |
 | `capabilities`    | Yes                       | What it can do. See [Capabilities](#capabilities).                                                                                                                                                                                                                         |
@@ -125,6 +127,28 @@ A Workbench shows Waypoints grouped by supplier, with each Waypoint's capability
 | This device | `dataLocation` is `device`            |
 
 `identity.keywords` only widens search. A supplier can't mark itself preferred, official or recommended. A Workbench marks preferred Waypoints from its own install settings, for example an institution's HAXiam admin choosing its own supplier, or from the trust lists it trusts. Waypoints the install turned off aren't shown at all.
+
+### Where it goes and who can see it
+
+Two optional fields tell people, in a line, what a Waypoint is for: `destination` (shown after an arrow) and `access` (shown as "who can see it"). In a supplier file they sit in each Waypoint's `definition`, like every other field.
+
+| `access`  | Who can see a site there                                      | Must agree with                                          |
+| --------- | ------------------------------------------------------------- | -------------------------------------------------------- |
+| `open`    | Anyone.                                                       | `broadcast` available; `privateBroadcast` not available  |
+| `oer`     | Anyone, as open educational material meant to be reused.      | `broadcast` available; `privateBroadcast` not available  |
+| `course`  | People in a course or institution, after they sign in.        | `privateBroadcast` available                             |
+| `private` | Only the people the owner picks.                              | `privateBroadcast` available                             |
+| `stage`   | Only the owner and their team, before launch.                 | `preview` or `privateBroadcast` available                |
+| `store`   | Nobody. Copies are stored and can be pulled back, never live. | `beam` available; `broadcast` not available (store-only) |
+
+`visitorSignIn` fits `open` and `oer`: the site stays public and visitors may sign in. The schema rejects an `access` its capabilities contradict.
+
+Rules:
+
+- **Labels, not guarantees.** `destination` and `access` are labels people see. What a site's audience really is comes from the supplier's own code and setup, not from the label.
+- **Honest suppliers.** A supplier **must not** give a Waypoint an `access` it doesn't enforce, and **should** leave `access` out rather than guess. A certified supplier is what makes its labels trustworthy (see [Trust](#trust)).
+- **Shown, not acted on.** A Workbench **may** show both as text. It **must not** use either to decide where to send a site or what to call; that comes from `capabilities` and `endpoints`. `destination` is never a link a Workbench follows.
+- **When it's missing.** A Workbench **may** leave "who can see it" blank, or show `store` when `broadcast` isn't available and `private` when `privateBroadcast` is. It **should not** guess `open`.
 
 ## Limits, tiers and the capabilities check
 

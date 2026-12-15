@@ -32,6 +32,8 @@
           "privacy": "https://sites.example.edu/privacy",
           "plans": null
         },
+        "destination": "sites.example.edu",
+        "access": "open",
         "capabilities": {
           "authenticate": {
             "available": true,
@@ -113,6 +115,8 @@
           "privacy": "https://sites.example.edu/privacy",
           "plans": null
         },
+        "destination": "open.example.edu",
+        "access": "oer",
         "capabilities": {
           "authenticate": {
             "available": true,
@@ -197,6 +201,8 @@
           "privacy": "https://sites.example.edu/privacy",
           "plans": null
         },
+        "destination": "courses.example.edu",
+        "access": "course",
         "capabilities": {
           "authenticate": {
             "available": true,
@@ -277,6 +283,8 @@
           "privacy": "https://sites.example.edu/privacy",
           "plans": null
         },
+        "destination": "news.example.edu",
+        "access": "open",
         "capabilities": {
           "authenticate": {
             "available": true,
@@ -378,6 +386,8 @@
           "privacy": "https://sites.example.edu/privacy",
           "plans": null
         },
+        "destination": "Example University archive",
+        "access": "store",
         "capabilities": {
           "authenticate": {
             "available": true,

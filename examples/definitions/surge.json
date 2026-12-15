@@ -14,6 +14,8 @@
     "privacy": null,
     "plans": "https://surge.sh/docs/platform/plans"
   },
+  "destination": "surge.sh",
+  "access": "open",
   "bridge": {
     "operator": "HAXTheWeb",
     "url": "https://browser.hax.cloud/",
