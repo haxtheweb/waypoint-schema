@@ -4,10 +4,16 @@
   "description": "Waypoint spec: JSON schemas and examples for places HAX sites are stored and launched",
   "license": "Apache-2.0",
   "type": "module",
+  "bin": {
+    "waypoint-validate": "scripts/waypoint-validate.mjs"
+  },
   "files": [
     "schemas/",
     "examples/",
     "scripts/canonical.mjs",
+    "scripts/validate.mjs",
+    "scripts/verify-trust-list.mjs",
+    "scripts/waypoint-validate.mjs",
     "SPEC.md",
     "tests/conformance/"
   ],
@@ -22,17 +28,19 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node scripts/validate.mjs && node --test tests/conformance/conformance.test.mjs tests/trust-vectors/*.test.js",
-    "test:fuzz": "HAX_FUZZ_SEED=${HAX_FUZZ_SEED:-random} HAX_FUZZ_RUNS=${HAX_FUZZ_RUNS:-4000} node --test tests/trust-vectors/*-fuzz.test.js",
+    "test": "node scripts/validate.mjs && node --test tests/conformance/conformance.test.mjs tests/trust-vectors/*.test.js tests/waypoint-validate/*.test.js",
+    "test:fuzz": "HAX_FUZZ_SEED=${HAX_FUZZ_SEED:-random} HAX_FUZZ_RUNS=${HAX_FUZZ_RUNS:-4000} node --test tests/trust-vectors/*-fuzz.test.js tests/waypoint-validate/*-fuzz.test.js",
     "conformance": "node tests/conformance/run.mjs",
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "trust-vectors": "node scripts/make-trust-vectors.mjs && prettier --write tests/trust-vectors tests/invalid examples/trust-lists",
     "release": "npm test && commit-and-tag-version && git push --follow-tags origin main && npm publish"
   },
-  "devDependencies": {
+  "dependencies": {
     "ajv": "^8.17.1",
-    "ajv-formats": "^3.0.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
     "commit-and-tag-version": "12.7.3",
     "fast-check": "4.11.0",
     "prettier": "^3.6.2"

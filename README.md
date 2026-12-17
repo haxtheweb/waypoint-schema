@@ -38,7 +38,16 @@ npm install
 npm test
 ```
 
-`npm test` validates every example and checks every trust-list signature, and makes sure everything in `tests/invalid/` is rejected. To check your own definition, add it to `examples/definitions/` in a branch, or compile `schemas/waypoint.schema.json` with any JSON Schema 2020-12 validator.
+`npm test` validates every example and checks every trust-list signature, and makes sure everything in `tests/invalid/` is rejected.
+
+To check your own definition or supplier file, run the `waypoint-validate` bin:
+
+```bash
+npx -p @haxtheweb/waypoint-schema waypoint-validate .well-known/waypoint-supplier.json
+npx -p @haxtheweb/waypoint-schema waypoint-validate --json .well-known/waypoint.json
+```
+
+It picks the schema from the file's version field (`waypointSupplier` or `waypoint`), and for a supplier file also checks the rules a schema can't express: unique ids, every URL on one origin, one sign-in for all its Waypoints. These are the same checks `npm test` runs on the examples (`scripts/validate.mjs`). It reads files as data and fetches nothing. It prints `PASS` or `FAIL` for each file, or with `--json` the same shape as the other HAX validators (`[{ file, kind, errors: [{ path, message }], warnings }]`), and exits 1 when a file fails. To check a live Waypoint over HTTP, use the conformance suite in [`tests/conformance/`](tests/conformance/) (`npm run conformance -- --url https://<host>`).
 
 ## Sign a trust list
 
@@ -55,7 +64,7 @@ For a version 1 list this sets the publisher key, refreshes each named entry's h
 npm install @haxtheweb/waypoint-schema
 ```
 
-The package carries the schemas in `schemas/`, the examples in `examples/`, SPEC.md, and `scripts/canonical.mjs` for checking a definition's hash against a trust list. It is versioned with the rest of the HAX ecosystem and published by the ubiquity release (`scripts/ubiquity-push.sh` in [haxtheweb/webcomponents](https://github.com/haxtheweb/webcomponents)), which runs `commit-and-tag-version --release-as <ecosystem version>`, pushes the tag and runs `npm publish`. To cut a release of just this package, run `npm run release`.
+The package carries the schemas in `schemas/`, the examples in `examples/`, SPEC.md, the `waypoint-validate` bin, and `scripts/canonical.mjs` for checking a definition's hash against a trust list. It is versioned with the rest of the HAX ecosystem and published by the ubiquity release (`scripts/ubiquity-push.sh` in [haxtheweb/webcomponents](https://github.com/haxtheweb/webcomponents)), which runs `commit-and-tag-version --release-as <ecosystem version>`, pushes the tag and runs `npm publish`. To cut a release of just this package, run `npm run release`.
 
 ## Related
 
