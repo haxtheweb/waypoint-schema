@@ -1,0 +1,33 @@
+{
+  "description": "A version 1 list is not read by the version 2 check; version 1 rules apply to it.",
+  "now": "2027-01-10T00:00:00Z",
+  "root": {
+    "keys": {
+      "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020": "i4uTQBdfkk3fYkN4lH7JNP_SHNS60eaO03z-M8Axaxc"
+    },
+    "threshold": 1,
+    "next": {
+      "keys": {
+        "3be91dda5cce69f225ae342f634ffde152459fc9a4e39eca919569cea3539492": "0Pobd7vqvR1hUEQttSee-1gIkg81c29wnXM--__TguI"
+      },
+      "threshold": 1
+    }
+  },
+  "state": null,
+  "list": {
+    "trustList": 1,
+    "publisher": {
+      "name": "Test Publisher",
+      "machineName": "test.example.org",
+      "key": "2rrrgYmtEGRLoeAM8Gtsay_LVL8c5dIfyX8vYldxIwk"
+    },
+    "issued": "2027-01-04T00:00:00Z",
+    "expires": "2027-01-18T00:00:00Z",
+    "entries": [],
+    "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "expect": {
+    "ok": false,
+    "error": "unsupported-version"
+  }
+}

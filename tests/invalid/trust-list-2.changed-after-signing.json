@@ -1,0 +1,111 @@
+{
+  "$schema": "../../schemas/trust-list-2.schema.json",
+  "trustList": 2,
+  "publisher": {
+    "name": "Example Organization",
+    "machineName": "example.org",
+    "url": "https://example.org/"
+  },
+  "version": 1,
+  "issued": "2026-12-17T00:00:00Z",
+  "expires": "2027-12-17T00:00:00Z",
+  "root": {
+    "version": 1,
+    "expires": "2027-12-17T00:00:00Z",
+    "keys": {
+      "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99": "KiGUXMM1xXjrDXY9YPdsrVJt1R8MocgkkN1bgYH5F6c"
+    },
+    "roles": {
+      "certify": {
+        "keys": [
+          "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99"
+        ],
+        "threshold": 1
+      },
+      "revoke": {
+        "keys": [
+          "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99"
+        ],
+        "threshold": 1
+      },
+      "timestamp": {
+        "keys": [
+          "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99"
+        ],
+        "threshold": 1
+      }
+    },
+    "signatures": [
+      {
+        "keyId": "8252252a29c36e1dde7e49a4ac4e1fc64c2188ea4f7bf4fc142f3de1a33cfe0d",
+        "sig": "vV2pnQynkRIGo5CXkFg1AEZ_Aq92nokcpDHSSM2jbNLJKDQ712HY09-8RQf7RfQJxJVTMirFX0h-VkhW2HBtAg"
+      }
+    ]
+  },
+  "certify": {
+    "version": 1,
+    "entries": [
+      {
+        "type": "kit-supplier",
+        "machineName": "kits.example.edu",
+        "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
+        "sha256": "9195e56fbfa7483d26158b8467eec5a084eaefd9efc89d52344047aea2ffd137",
+        "keys": ["BatMj6PDNJb2NeGNx7UlvRenRqtEHvyhyY1Vk1Rv6Zk"]
+      },
+      {
+        "type": "kit",
+        "supplier": "kits.example.edu",
+        "id": "intro-course",
+        "name": "Intro course",
+        "sha256": "cb32eca86853f4f3ac32daaed7a4a1ba5c223c1ccc30a676c62cfedecb4877cf"
+      },
+      {
+        "type": "waypoint-supplier",
+        "machineName": "sites.example.edu",
+        "definition": "https://sites.example.edu/.well-known/waypoint-supplier.json",
+        "keys": ["RXnnwhDJPMvzLTCQLNYqCa5i5x3vFgHyGR-g06TtJ3U"]
+      },
+      {
+        "type": "waypoint",
+        "machineName": "sites.example.edu",
+        "definition": "https://sites.example.edu/.well-known/waypoint.json",
+        "sha256": "a9ee43d5a0901fef67a645fee159809b4c6ec731783a22b002b65c1fd199695a"
+      },
+      {
+        "type": "waypoint",
+        "machineName": "lite.example.org",
+        "definition": "https://lite.example.org/.well-known/waypoint.json",
+        "sha256": "1bc08aec2c34ddef31b5997d4953db4134c4552123d76dbf804be7a43ece57a5"
+      }
+    ],
+    "signatures": [
+      {
+        "keyId": "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99",
+        "sig": "e2FVk-Ux5HmkSGSHpz-cVMC7WxeY6MoeKta2H2DiA1-HHDk-Bz_SUJtZ8FoWN1ToEtTt1uYTJT8GM38AWSqBDg"
+      }
+    ]
+  },
+  "revoke": {
+    "version": 1,
+    "entries": [
+      {
+        "type": "kit",
+        "sha256": "5237c26c29a4e49ffe5bdb734f52ce95fa35efc12e8ac75412f5081d602a4224",
+        "reason": "policy",
+        "note": "Recalled."
+      }
+    ],
+    "signatures": [
+      {
+        "keyId": "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99",
+        "sig": "4M4wqX9Solh_npx3HbMJKW-xgvBli8v7V5wxzf-M2QeLnzMFPErDDIMlAJoA0fCRqhKUYYWT134Vz_3hMyODBg"
+      }
+    ]
+  },
+  "signatures": [
+    {
+      "keyId": "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99",
+      "sig": "8ibpaTS2rCUl-MQVoScaqm7bKZGY19Aad__Ux_xMYGXUSjfPSVnCYUCkNZVunM-8HSGuKH2DbvqUX1_FXhIIBQ"
+    }
+  ]
+}

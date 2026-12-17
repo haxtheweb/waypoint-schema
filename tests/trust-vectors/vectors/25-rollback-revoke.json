@@ -1,0 +1,153 @@
+{
+  "description": "A fresh timestamp over an old revoke section, which would hide a revocation.",
+  "now": "2027-01-10T00:00:00Z",
+  "root": {
+    "keys": {
+      "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020": "i4uTQBdfkk3fYkN4lH7JNP_SHNS60eaO03z-M8Axaxc"
+    },
+    "threshold": 1,
+    "next": {
+      "keys": {
+        "3be91dda5cce69f225ae342f634ffde152459fc9a4e39eca919569cea3539492": "0Pobd7vqvR1hUEQttSee-1gIkg81c29wnXM--__TguI"
+      },
+      "threshold": 1
+    }
+  },
+  "state": {
+    "version": 3,
+    "sha256": "524e9bace9279106db2241e5437d39c70194b1c7e4394cbf32698a7ddaa5cdfa",
+    "root": {
+      "version": 1,
+      "sha256": "b03b047e0564bc2460f85f0c0afc4421cd315c5bf1f5475d33479554eff614ea"
+    },
+    "certify": {
+      "version": 1,
+      "sha256": "0b231d5575e18b8ad2cb7b4594383928017e501a16ea5e74bf602eff66df8943"
+    },
+    "revoke": {
+      "version": 2,
+      "sha256": "3b8e4298d09016889a84c788b3c2bcddd51fa48e3bb152796a4d58c86b1c967e"
+    },
+    "compromised": []
+  },
+  "list": {
+    "trustList": 2,
+    "publisher": {
+      "name": "Test Publisher",
+      "machineName": "test.example.org"
+    },
+    "version": 4,
+    "issued": "2027-01-04T00:00:00Z",
+    "expires": "2027-01-18T00:00:00Z",
+    "root": {
+      "version": 1,
+      "expires": "2028-01-01T00:00:00Z",
+      "keys": {
+        "a78243244e926b36ca202e4021303cee2d9053c7d13f236e0cda62b07939eb92": "F77Mz1RN8jN7tEqmYCsA2Q9sSxeCRR-K9u2HI7-9WkE",
+        "29da0b16a4354d2a43716eb160d13b3f6eda181e637fc572a1784c2b48a3fe2b": "FY0xP8M3-akhEbxtLSAn-n5pzkNe3DDq9Ey2aQbdFiM",
+        "0e75053075519a57d27349c2d88c0a8100c4d1ca70039dd0aa236ecf43714dfd": "sTr9Sp__vpJMR4dBPg01QSaAMzIA9cfXIo2oQnv-_JI"
+      },
+      "roles": {
+        "certify": {
+          "keys": [
+            "a78243244e926b36ca202e4021303cee2d9053c7d13f236e0cda62b07939eb92"
+          ],
+          "threshold": 1
+        },
+        "revoke": {
+          "keys": [
+            "29da0b16a4354d2a43716eb160d13b3f6eda181e637fc572a1784c2b48a3fe2b"
+          ],
+          "threshold": 1
+        },
+        "timestamp": {
+          "keys": [
+            "0e75053075519a57d27349c2d88c0a8100c4d1ca70039dd0aa236ecf43714dfd"
+          ],
+          "threshold": 1
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020",
+          "sig": "_kRGc-y8VoaSzICwvCbxwy6y1nOuwBETOBXWnL7TGtjSienZCLnosVeUHxXgNS3A6bNF7JMphGQ2TeBWHT_IBg"
+        }
+      ]
+    },
+    "certify": {
+      "version": 1,
+      "entries": [
+        {
+          "type": "kit-supplier",
+          "machineName": "kits.example.edu",
+          "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
+          "keys": ["9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"],
+          "origins": ["https://lab.example.edu"]
+        },
+        {
+          "type": "kit",
+          "supplier": "kits.example.edu",
+          "id": "intro-course",
+          "name": "Intro course",
+          "sha256": "cb32eca86853f4f3ac32daaed7a4a1ba5c223c1ccc30a676c62cfedecb4877cf"
+        },
+        {
+          "type": "kit",
+          "supplier": "kits.example.edu",
+          "id": "old-lab",
+          "sha256": "5237c26c29a4e49ffe5bdb734f52ce95fa35efc12e8ac75412f5081d602a4224"
+        },
+        {
+          "type": "waypoint-supplier",
+          "machineName": "sites.example.edu",
+          "definition": "https://sites.example.edu/.well-known/waypoint-supplier.json",
+          "keys": ["RXnnwhDJPMvzLTCQLNYqCa5i5x3vFgHyGR-g06TtJ3U"]
+        },
+        {
+          "type": "theme-supplier",
+          "machineName": "themes.example.edu",
+          "keys": ["8l7SllQ4_PM7UBrjGeT_Ej5QBp6EpliUPJYv7raDOUc"]
+        },
+        {
+          "type": "kit-supplier",
+          "machineName": "stolen.example.edu",
+          "definition": "https://stolen.example.edu/.well-known/kit-supplier.json",
+          "keys": ["spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"]
+        },
+        {
+          "type": "waypoint",
+          "machineName": "sites.example.edu",
+          "definition": "https://sites.example.edu/.well-known/waypoint.json",
+          "sha256": "a9ee43d5a0901fef67a645fee159809b4c6ec731783a22b002b65c1fd199695a"
+        }
+      ],
+      "signatures": [
+        {
+          "keyId": "a78243244e926b36ca202e4021303cee2d9053c7d13f236e0cda62b07939eb92",
+          "sig": "wzWCvCPqrm3h3GTbAtD9Ot2_ktE41WyS5e2fDWcHesDs48eq03VbwIFMNbsg1duR-UORf8AGQmITrkuYzNcNDw"
+        }
+      ]
+    },
+    "revoke": {
+      "version": 1,
+      "entries": [],
+      "signatures": [
+        {
+          "keyId": "29da0b16a4354d2a43716eb160d13b3f6eda181e637fc572a1784c2b48a3fe2b",
+          "sig": "YDtOwsRS1yhBpfYmBTKIOvDMnKgaFoVL6pQpumJzR_dJ6lBJQM4imAjTypKdFGWRfCtIr0tbVBUtxfs-QG1dDQ"
+        }
+      ]
+    },
+    "signatures": [
+      {
+        "keyId": "0e75053075519a57d27349c2d88c0a8100c4d1ca70039dd0aa236ecf43714dfd",
+        "sig": "qo3_-SLKxsXV6p48AormKiNS9zwC2obv8Y7mBq-bbiVidujieeiLkV5f5bWHY3nranwTj0wIex0N3x1sJocjDQ"
+      }
+    ]
+  },
+  "expect": {
+    "ok": false,
+    "error": "rollback",
+    "role": "revoke"
+  }
+}
