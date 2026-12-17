@@ -148,7 +148,7 @@ Rules:
 - **Labels, not guarantees.** `destination` and `access` are labels people see. What a site's audience really is comes from the supplier's own code and setup, not from the label.
 - **Honest suppliers.** A supplier **must not** give a Waypoint an `access` it doesn't enforce, and **should** leave `access` out rather than guess. A certified supplier is what makes its labels trustworthy (see [Trust](#trust)).
 - **Shown, not acted on.** A Workbench **may** show both as text. It **must not** use either to decide where to send a site or what to call; that comes from `capabilities` and `endpoints`. `destination` is never a link a Workbench follows.
-- **When it's missing.** A Workbench **may** leave "who can see it" blank, or show `store` when `broadcast` isn't available and `private` when `privateBroadcast` is. It **should not** guess `open`.
+- **When it's missing.** A Workbench leaves "who can see it" blank. It **may** show `store` when `broadcast` isn't available, because that follows from the capabilities, and **must not** guess any other value.
 
 ## Limits, tiers and the capabilities check
 
