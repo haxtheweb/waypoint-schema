@@ -27,7 +27,8 @@
     "conformance": "node tests/conformance/run.mjs",
     "lint": "prettier --check .",
     "format": "prettier --write .",
-    "trust-vectors": "node scripts/make-trust-vectors.mjs && prettier --write tests/trust-vectors tests/invalid examples/trust-lists",
+    "trust-vectors": "node scripts/make-trust-vectors.mjs && prettier --write tests/trust-vectors tests/invalid examples/trust-lists && npm run trust-shared",
+    "trust-shared": "node scripts/trust-shared.mjs --write",
     "release": "npm test && commit-and-tag-version && git push --follow-tags origin main && npm publish"
   },
   "devDependencies": {

@@ -1,0 +1,128 @@
+{
+  "$schema": "../../schemas/trust-list-2.schema.json",
+  "trustList": 2,
+  "publisher": {
+    "name": "Example Organization",
+    "machineName": "example.org",
+    "url": "https://example.org/"
+  },
+  "version": 1,
+  "issued": "2026-12-17T00:00:00Z",
+  "expires": "2027-12-17T00:00:00Z",
+  "root": {
+    "version": 1,
+    "expires": "2027-12-17T00:00:00Z",
+    "keys": {
+      "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487": "AfT47cVxM8K8OYXAbLRyexX6nQyZSxkdQKmrVEwat6o"
+    },
+    "roles": {
+      "certify": {
+        "keys": [
+          "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487"
+        ],
+        "threshold": 1
+      },
+      "revoke": {
+        "keys": [
+          "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487"
+        ],
+        "threshold": 1
+      },
+      "timestamp": {
+        "keys": [
+          "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487"
+        ],
+        "threshold": 1
+      }
+    },
+    "signatures": [
+      {
+        "keyId": "7b965466212aed12611653766f1a702f60ba8715ccab0d90529a213ff3d513b5",
+        "sig": "DU1Hf5zh66gaAMJdQuuvpilBDv0nZxIoe5I4p0aVP-5R2GNyc4aJhxUdfQ-MWurN2PxBFBcXQvO1YWlOk7aeCw"
+      }
+    ]
+  },
+  "certify": {
+    "version": 1,
+    "entries": [
+      {
+        "type": "kit-supplier",
+        "machineName": "kits.example.edu",
+        "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
+        "sha256": "9195e56fbfa7483d26158b8467eec5a084eaefd9efc89d52344047aea2ffd137",
+        "keys": ["CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"]
+      },
+      {
+        "type": "kit",
+        "supplier": "kits.example.edu",
+        "id": "intro-course",
+        "name": "Intro course",
+        "sha256": "cb32eca86853f4f3ac32daaed7a4a1ba5c223c1ccc30a676c62cfedecb4877cf"
+      },
+      {
+        "type": "waypoint-supplier",
+        "machineName": "sites.example.edu",
+        "definition": "https://sites.example.edu/.well-known/waypoint-supplier.json",
+        "keys": ["I0rzwPbGpCrZbtJ3n5dkwfvAUDhB8z2WBx1L_1BPzm4"]
+      },
+      {
+        "type": "waypoint",
+        "machineName": "sites.example.edu",
+        "definition": "https://sites.example.edu/.well-known/waypoint.json",
+        "sha256": "a9ee43d5a0901fef67a645fee159809b4c6ec731783a22b002b65c1fd199695a"
+      },
+      {
+        "type": "waypoint",
+        "machineName": "lite.example.org",
+        "definition": "https://lite.example.org/.well-known/waypoint.json",
+        "sha256": "1bc08aec2c34ddef31b5997d4953db4134c4552123d76dbf804be7a43ece57a5"
+      },
+      {
+        "type": "lab-supplier",
+        "machineName": "labs.example.edu",
+        "definition": "https://labs.example.edu/.well-known/lab-supplier.json",
+        "keys": ["psYI7Ci-yERWK8p-_Tx5MXzajA6uiSNaHnmkWxzeJHE"]
+      }
+    ],
+    "signatures": [
+      {
+        "keyId": "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487",
+        "sig": "6csA1HOQUu1MQXX4f-Z_sPFO0TcuOASAuQZc7EW-1Gg99r0Emlq0AnodnyJAz_FvVt_N3F3jzNn3FgtZ0527Dg"
+      }
+    ]
+  },
+  "revoke": {
+    "version": 1,
+    "entries": [
+      {
+        "type": "kit",
+        "sha256": "5237c26c29a4e49ffe5bdb734f52ce95fa35efc12e8ac75412f5081d602a4224",
+        "reason": "policy",
+        "note": "Recalled."
+      },
+      {
+        "type": "kit",
+        "sha256": "0ae8eaf5a2f83293cae2c69e99520d52f52dcd81a0146652dc8b8afa98609bc4",
+        "reason": "malicious",
+        "note": "Known to be malicious."
+      },
+      {
+        "type": "kit-supplier",
+        "machineName": "kits.example.edu",
+        "reason": "malicious"
+      }
+    ],
+    "signatures": [
+      {
+        "keyId": "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487",
+        "sig": "w_JvZ89l_fzv8WEZrAPGPCcbfloCSI2YiVH_r3eaK3U6egC65nDigSg6iIBVAZCMyuRMopU0FSh_-b4mNBE5BQ"
+      }
+    ]
+  },
+  "signatures": [
+    {
+      "keyId": "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487",
+      "sig": "ZiCRW6BYQ3CpBhPJ21gQ-pLnY6w3iQPr2MGUVVFbf0b_1oQC_z5gw-zSCpCc6gYDpy0iZpBBpCXmuNm0RjhGDw"
+    }
+  ]
+}

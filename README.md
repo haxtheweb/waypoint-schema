@@ -11,7 +11,7 @@ The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any p
 - **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier file served at `/.well-known/waypoint-supplier.json`, each Waypoint definition in it, every API response, and trust lists (versions 1 and 2).
 - **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, Surge through HAX's bridge, GitHub, Google Drive, this computer), API responses and signed trust lists (versions 1 and 2, signed with throwaway keys).
 - **[tests/invalid/](tests/invalid/)**: definitions and responses the schemas must reject.
-- **[tests/trust-vectors/](tests/trust-vectors/)**: trust list version 2 test vectors, the same in kit-schema and waypoint-schema, for the Node and PHP backends and Make to check against.
+- **[tests/trust-vectors/](tests/trust-vectors/)**: trust list version 2 test vectors, the same in kit-schema and waypoint-schema, for the Node and PHP backends and Make to check against. [`tests/trust-shared.sha256`](tests/trust-shared.sha256) lists every shared file with its SHA-256, and `npm test` fails when a copy drifts.
 - **[tests/conformance/](tests/conformance/)**: a suite that checks a live Waypoint over HTTP (`npm run conformance -- --url https://<host>`).
 
 ## The short version

@@ -1,9 +1,8 @@
 // Writes the shared trust list v2 test vectors (tests/trust-vectors/) and the
 // signed example (examples/trust-lists/example-org.v2.json). kit-schema and
-// waypoint-schema carry the same output: run this in one repo, then copy
-// tests/trust-vectors/ and the example to the other.
-//
-//   node scripts/make-trust-vectors.mjs && npm run format
+// waypoint-schema carry the same output: run `npm run trust-vectors` in one
+// repo, which also rewrites tests/trust-shared.sha256, then copy every file
+// the manifest lists, and the manifest, to the other.
 //
 // Every key is made fresh in memory on each run and its private half is
 // thrown away. These keys are for tests only: nothing should ever trust
@@ -39,6 +38,7 @@ for (const name of [
   "kitSupplier",
   "waypointSupplier",
   "themeSupplier",
+  "labSupplier",
   "stolenSupplier",
   "exampleRoot",
   "exampleRootNext",
@@ -65,6 +65,9 @@ const packHash = (text) =>
 const APPROVED_KIT = packHash("test-only pack: intro-course 1.0.0");
 const CHANGED_KIT = packHash("test-only pack: intro-course 1.1.0");
 const RECALLED_KIT = packHash("test-only pack: old-lab 0.9.0");
+const MALICIOUS_KIT = packHash("test-only pack: free-themes 6.6.6");
+// a made-up Waypoint definition hash, certified and then found malicious
+const MALICIOUS_WAYPOINT = packHash("test-only definition: bad.example.com");
 
 // Hashes of the example definitions both repos already pin in their
 // version 1 example lists; npm test fails if they go stale.
@@ -118,6 +121,18 @@ const ENTRIES = [
     machineName: "sites.example.edu",
     definition: "https://sites.example.edu/.well-known/waypoint.json",
     sha256: CAMPUS_WAYPOINT_SHA,
+  },
+  {
+    type: "lab-supplier",
+    machineName: "labs.example.edu",
+    definition: "https://labs.example.edu/.well-known/lab-supplier.json",
+    keys: [keys.labSupplier.key],
+  },
+  {
+    type: "waypoint",
+    machineName: "bad.example.com",
+    definition: "https://bad.example.com/.well-known/waypoint.json",
+    sha256: MALICIOUS_WAYPOINT,
   },
 ];
 
@@ -332,6 +347,47 @@ const Q = {
       key: keys.attacker.key,
     },
   },
+  labSupplier: {
+    ask: {
+      kind: "supplier",
+      type: "lab-supplier",
+      machineName: "labs.example.edu",
+      key: keys.labSupplier.key,
+    },
+  },
+  labSupplierWrongKey: {
+    ask: {
+      kind: "supplier",
+      type: "lab-supplier",
+      machineName: "labs.example.edu",
+      key: keys.attacker.key,
+    },
+  },
+  labSupplierAsKits: {
+    ask: {
+      kind: "supplier",
+      type: "kit-supplier",
+      machineName: "labs.example.edu",
+      key: keys.labSupplier.key,
+    },
+  },
+  maliciousKit: {
+    ask: {
+      kind: "kit",
+      supplier: "kits.example.edu",
+      sha256: MALICIOUS_KIT,
+      key: keys.kitSupplier.key,
+    },
+  },
+  maliciousKitUnknownSupplier: {
+    ask: {
+      kind: "kit",
+      supplier: "unknown.example.com",
+      sha256: MALICIOUS_KIT,
+      key: keys.attacker.key,
+    },
+  },
+  maliciousWaypoint: { ask: { kind: "waypoint", sha256: MALICIOUS_WAYPOINT } },
 };
 const answers = (pairs) =>
   Object.entries(pairs).map(([name, answer]) => ({ ...Q[name], answer }));
@@ -354,6 +410,12 @@ const BASE_ANSWERS = {
   stolenKit: "certified",
   stolenHostedKit: "certified",
   unknownSupplier: "not-listed",
+  labSupplier: "certified",
+  labSupplierWrongKey: "key-mismatch",
+  labSupplierAsKits: "not-listed",
+  maliciousKit: "certified",
+  maliciousKitUnknownSupplier: "not-listed",
+  maliciousWaypoint: "certified",
 };
 
 const vectors = [];
@@ -470,13 +532,23 @@ const REVOCATIONS = [
     note: "Test only: certification withdrawn.",
   },
   { type: "kit", sha256: RECALLED_KIT, reason: "policy" },
+  {
+    type: "kit",
+    sha256: MALICIOUS_KIT,
+    reason: "malicious",
+    note: "Test only: this pack is known to be malicious.",
+  },
+  { type: "waypoint", sha256: MALICIOUS_WAYPOINT, reason: "malicious" },
 ];
+const HARD_BLOCKS = REVOCATIONS.filter(
+  (entry) => entry.reason === "compromise" || entry.reason === "malicious",
+);
 const revoked = signAll(
   makeList({ version: 3, revokeVersion: 2, revocations: REVOCATIONS }),
 );
 const revokedResult = add(
   "valid-revocations",
-  "A compromise revocation blocks the stolen key everywhere it signs; policy revocations show as revoked, which a super admin can override.",
+  "A compromise revocation blocks the stolen key everywhere it signs, and a malicious recall blocks a Kit or Waypoint hash whoever signed or certified it. Policy revocations show as revoked, which a super admin can override.",
   {
     list: revoked,
     state: firstResult.state,
@@ -489,6 +561,30 @@ const revokedResult = add(
         stolenHostedKit: "blocked",
         themeSupplier: "revoked",
         recalledKit: "revoked",
+        maliciousKit: "blocked",
+        maliciousKitUnknownSupplier: "blocked",
+        maliciousWaypoint: "blocked",
+      }),
+    },
+  },
+);
+
+add(
+  "valid-policy-revocations-lifted",
+  "A later list drops its policy revocations and keeps the hard blocks. A policy revocation can be taken back; the stolen key and the malicious hashes stay blocked.",
+  {
+    list: signAll(
+      makeList({ version: 4, revokeVersion: 3, revocations: HARD_BLOCKS }),
+    ),
+    state: revokedResult.state,
+    expect: {
+      ok: true,
+      queries: answers({
+        themeSupplier: "certified",
+        recalledKit: "hax-approved",
+        stolenSupplier: "blocked",
+        maliciousKit: "blocked",
+        maliciousWaypoint: "blocked",
       }),
     },
   },
@@ -716,7 +812,7 @@ add("rollback-list", "An older list served after a newer one.", {
     "A fresh timestamp over an old revoke section, which would hide a revocation.",
     {
       list,
-      state: { ...newerState, compromised: [] },
+      state: { ...newerState, compromised: [], malicious: [] },
       expect: { ok: false, error: "rollback", role: "revoke" },
     },
   );
@@ -731,6 +827,42 @@ add(
   "A later list leaves out a compromise revocation. A compromise revocation is never taken back.",
   {
     list: signAll(makeList({ version: 4, revokeVersion: 3 })),
+    state: revokedResult.state,
+    expect: { ok: false, error: "revocation-dropped" },
+  },
+);
+add(
+  "revocation-dropped-malicious",
+  "A later list keeps the compromise revocation but leaves out a malicious recall. A malicious recall is never taken back either.",
+  {
+    list: signAll(
+      makeList({
+        version: 4,
+        revokeVersion: 3,
+        revocations: REVOCATIONS.filter(
+          (entry) => entry.reason !== "malicious",
+        ),
+      }),
+    ),
+    state: revokedResult.state,
+    expect: { ok: false, error: "revocation-dropped" },
+  },
+);
+add(
+  "revocation-dropped-malicious-made-policy",
+  "A later list turns a malicious recall into a policy one, which could be overridden. That counts as taking it back.",
+  {
+    list: signAll(
+      makeList({
+        version: 4,
+        revokeVersion: 3,
+        revocations: REVOCATIONS.map((entry) =>
+          entry.sha256 === MALICIOUS_KIT
+            ? { ...entry, reason: "policy" }
+            : entry,
+        ),
+      }),
+    ),
     state: revokedResult.state,
     expect: { ok: false, error: "revocation-dropped" },
   },
@@ -818,9 +950,21 @@ const example = makeList({
       definition: "https://lite.example.org/.well-known/waypoint.json",
       sha256: LITE_WAYPOINT_SHA,
     },
+    {
+      type: "lab-supplier",
+      machineName: "labs.example.edu",
+      definition: "https://labs.example.edu/.well-known/lab-supplier.json",
+      keys: [keys.labSupplier.key],
+    },
   ],
   revocations: [
     { type: "kit", sha256: RECALLED_KIT, reason: "policy", note: "Recalled." },
+    {
+      type: "kit",
+      sha256: MALICIOUS_KIT,
+      reason: "malicious",
+      note: "Known to be malicious.",
+    },
   ],
 });
 example.issued = "2026-12-17T00:00:00Z";
@@ -867,6 +1011,23 @@ const invalid = {
   },
   "changed-after-signing": (list) => {
     list.certify.entries[0].keys = [keys.attacker.key];
+  },
+  "lab-supplier-without-definition": (list) => {
+    delete list.certify.entries[5].definition;
+  },
+  "malicious-on-supplier": (list) => {
+    list.revoke.entries.push({
+      type: "kit-supplier",
+      machineName: "kits.example.edu",
+      reason: "malicious",
+    });
+  },
+  "malicious-on-key": (list) => {
+    list.revoke.entries.push({
+      type: "key",
+      key: keys.kitSupplier.key,
+      reason: "malicious",
+    });
   },
 };
 for (const [name, change] of Object.entries(invalid)) {

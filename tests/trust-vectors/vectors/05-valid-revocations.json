@@ -1,34 +1,35 @@
 {
-  "description": "A compromise revocation blocks the stolen key everywhere it signs; policy revocations show as revoked, which a super admin can override.",
+  "description": "A compromise revocation blocks the stolen key everywhere it signs, and a malicious recall blocks a Kit or Waypoint hash whoever signed or certified it. Policy revocations show as revoked, which a super admin can override.",
   "now": "2027-01-10T00:00:00Z",
   "root": {
     "keys": {
-      "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020": "i4uTQBdfkk3fYkN4lH7JNP_SHNS60eaO03z-M8Axaxc"
+      "8a74ccf076b39616fca437641e7ef95749021166a6b806b108eb93e60b903d93": "iZy_mxUhBlY3aBYXNCJMi-ufHia1FsfiLPKp3nF4JBg"
     },
     "threshold": 1,
     "next": {
       "keys": {
-        "3be91dda5cce69f225ae342f634ffde152459fc9a4e39eca919569cea3539492": "0Pobd7vqvR1hUEQttSee-1gIkg81c29wnXM--__TguI"
+        "763ab6fe73d4c5d744b7ae7c98905d15b063e0b758bf2a2b1ab435bbba845080": "GshlG6_T_H1e0n9vcCKdOeGNKxIkk55D3A2wPwIbRvk"
       },
       "threshold": 1
     }
   },
   "state": {
     "version": 1,
-    "sha256": "b368fd8637d16ae08a38425a055471326bf9b5489e09a7c2eb562062fb3bee51",
+    "sha256": "8c59d514fd0db3acb1556cdcdf87fd1be5043dd2a3a1004ef2781ae6e35b8df5",
     "root": {
       "version": 1,
-      "sha256": "4ccc7af013b5c0a05d4f093e19e8bfb8dcf40141bbf9e97588990438c5e4e780"
+      "sha256": "28e4a44640ef2c7bd03088448afce5c76d553189da0752203956eb7346971e28"
     },
     "certify": {
       "version": 1,
-      "sha256": "0b231d5575e18b8ad2cb7b4594383928017e501a16ea5e74bf602eff66df8943"
+      "sha256": "0f2e968df4fa908b007870fa21caf0c83957497ea50f9cb5a75566e8b3c49517"
     },
     "revoke": {
       "version": 1,
       "sha256": "a6a20076da005b27c9afc3a5d5b2457798c0ac817d1abc38b2fee4398ac3f133"
     },
-    "compromised": []
+    "compromised": [],
+    "malicious": []
   },
   "list": {
     "trustList": 2,
@@ -43,32 +44,32 @@
       "version": 1,
       "expires": "2028-01-01T00:00:00Z",
       "keys": {
-        "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25": "2rrrgYmtEGRLoeAM8Gtsay_LVL8c5dIfyX8vYldxIwk"
+        "5c779871f0bcf665c6f74fdd5bb87caef3b553ced9ce54581081ec6e0cfffcbb": "U0M2MhOxdiKWYg_GdzPMqkjWKvKBMYqt82cqAPmJt0M"
       },
       "roles": {
         "certify": {
           "keys": [
-            "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25"
+            "5c779871f0bcf665c6f74fdd5bb87caef3b553ced9ce54581081ec6e0cfffcbb"
           ],
           "threshold": 1
         },
         "revoke": {
           "keys": [
-            "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25"
+            "5c779871f0bcf665c6f74fdd5bb87caef3b553ced9ce54581081ec6e0cfffcbb"
           ],
           "threshold": 1
         },
         "timestamp": {
           "keys": [
-            "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25"
+            "5c779871f0bcf665c6f74fdd5bb87caef3b553ced9ce54581081ec6e0cfffcbb"
           ],
           "threshold": 1
         }
       },
       "signatures": [
         {
-          "keyId": "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020",
-          "sig": "fXQydI1MIHRSEoCW0Tf5Ul-TBjGknpYwz3NGuF9RqrgVLnPuLD7Mx1ElHWWkrbvg-luZfbNj3KH5QPyskp4jBA"
+          "keyId": "8a74ccf076b39616fca437641e7ef95749021166a6b806b108eb93e60b903d93",
+          "sig": "ukNFw4XaaIGFEcJnwhV-cRexbtqjzJBdSDVpgK1TgfhbVGsyz_QUAx8x4GDB0KwxCiqVTj4ClhGZxpLqIhIxAw"
         }
       ]
     },
@@ -79,7 +80,7 @@
           "type": "kit-supplier",
           "machineName": "kits.example.edu",
           "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
-          "keys": ["9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"],
+          "keys": ["CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"],
           "origins": ["https://lab.example.edu"]
         },
         {
@@ -99,30 +100,42 @@
           "type": "waypoint-supplier",
           "machineName": "sites.example.edu",
           "definition": "https://sites.example.edu/.well-known/waypoint-supplier.json",
-          "keys": ["RXnnwhDJPMvzLTCQLNYqCa5i5x3vFgHyGR-g06TtJ3U"]
+          "keys": ["I0rzwPbGpCrZbtJ3n5dkwfvAUDhB8z2WBx1L_1BPzm4"]
         },
         {
           "type": "theme-supplier",
           "machineName": "themes.example.edu",
-          "keys": ["8l7SllQ4_PM7UBrjGeT_Ej5QBp6EpliUPJYv7raDOUc"]
+          "keys": ["urQNSVJNaV1S2pHojd5vFEygdCG1QZufYdjhYH2vUwA"]
         },
         {
           "type": "kit-supplier",
           "machineName": "stolen.example.edu",
           "definition": "https://stolen.example.edu/.well-known/kit-supplier.json",
-          "keys": ["spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"]
+          "keys": ["GCdA6xES9up6PL3CCnuiyKbACa3cWqOoculC2lfCDcI"]
         },
         {
           "type": "waypoint",
           "machineName": "sites.example.edu",
           "definition": "https://sites.example.edu/.well-known/waypoint.json",
           "sha256": "a9ee43d5a0901fef67a645fee159809b4c6ec731783a22b002b65c1fd199695a"
+        },
+        {
+          "type": "lab-supplier",
+          "machineName": "labs.example.edu",
+          "definition": "https://labs.example.edu/.well-known/lab-supplier.json",
+          "keys": ["psYI7Ci-yERWK8p-_Tx5MXzajA6uiSNaHnmkWxzeJHE"]
+        },
+        {
+          "type": "waypoint",
+          "machineName": "bad.example.com",
+          "definition": "https://bad.example.com/.well-known/waypoint.json",
+          "sha256": "576855ec058007c0018c73b157fea654fb23633a395ef0216f8d8572ad6ed5e9"
         }
       ],
       "signatures": [
         {
-          "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
-          "sig": "vwTlq9jc50UM9sHAjjkriE91O0uZoPDQonSzReb_ftO8EBg7g0IYd3fkphIZZLuUw8Gn3lOvt-ykf_jhYmfFDQ"
+          "keyId": "5c779871f0bcf665c6f74fdd5bb87caef3b553ced9ce54581081ec6e0cfffcbb",
+          "sig": "AV1VKcuu0MV8XnfRqun5GIJ3YC9vjJy9JrJQLxlwPNekppQJ0gQyBd6ntQMqlEUQ8EhWTaQgt19onNFYq8SBDg"
         }
       ]
     },
@@ -131,7 +144,7 @@
       "entries": [
         {
           "type": "key",
-          "key": "spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU",
+          "key": "GCdA6xES9up6PL3CCnuiyKbACa3cWqOoculC2lfCDcI",
           "reason": "compromise",
           "note": "Test only: this supplier's key was stolen."
         },
@@ -145,19 +158,30 @@
           "type": "kit",
           "sha256": "5237c26c29a4e49ffe5bdb734f52ce95fa35efc12e8ac75412f5081d602a4224",
           "reason": "policy"
+        },
+        {
+          "type": "kit",
+          "sha256": "0ae8eaf5a2f83293cae2c69e99520d52f52dcd81a0146652dc8b8afa98609bc4",
+          "reason": "malicious",
+          "note": "Test only: this pack is known to be malicious."
+        },
+        {
+          "type": "waypoint",
+          "sha256": "576855ec058007c0018c73b157fea654fb23633a395ef0216f8d8572ad6ed5e9",
+          "reason": "malicious"
         }
       ],
       "signatures": [
         {
-          "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
-          "sig": "8s1FPUwvhpgbU3XJmqavzXyaIMEmz9OyLR_YTnXuDXgZjwuLKun2s6mphTj8x8R_9r54ACxyBNW-Jqb1EnypBA"
+          "keyId": "5c779871f0bcf665c6f74fdd5bb87caef3b553ced9ce54581081ec6e0cfffcbb",
+          "sig": "mfg_lYyJQNSFGJ8htvZOg57c41kmO9vyOm0SC0qPkdFbszyq2QeMoNQ9Nr-Y6UkofTjXJrGteBh2Astn1OdXBw"
         }
       ]
     },
     "signatures": [
       {
-        "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
-        "sig": "9_M2hSaUCgZdc7kFj1IGIXT56GW6IOumOn5G6CW5gAjX6vd79vZQnDxA5PcPovIuUE77nlJp2inpz1QV18XqBg"
+        "keyId": "5c779871f0bcf665c6f74fdd5bb87caef3b553ced9ce54581081ec6e0cfffcbb",
+        "sig": "TQRzgvipR5QJdzTSj9dRhT4VqzIPgNuSvwVZ-FSLOqBTyauwILURCYhJfrEF4C6wYYUrcgJkI0GxmWlII1Z2CA"
       }
     ]
   },
@@ -169,7 +193,7 @@
           "kind": "supplier",
           "type": "kit-supplier",
           "machineName": "kits.example.edu",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "certified"
       },
@@ -178,7 +202,7 @@
           "kind": "supplier",
           "type": "kit-supplier",
           "machineName": "kits.example.edu",
-          "key": "BatMj6PDNJb2NeGNx7UlvRenRqtEHvyhyY1Vk1Rv6Zk"
+          "key": "VcBe42bc7bKiPeQdEEESBcaxihODbY0aCOpVREcPvBw"
         },
         "answer": "key-mismatch"
       },
@@ -187,7 +211,7 @@
           "kind": "supplier",
           "type": "theme-supplier",
           "machineName": "kits.example.edu",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "not-listed"
       },
@@ -196,7 +220,7 @@
           "kind": "kit",
           "supplier": "kits.example.edu",
           "sha256": "cb32eca86853f4f3ac32daaed7a4a1ba5c223c1ccc30a676c62cfedecb4877cf",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "hax-approved"
       },
@@ -205,7 +229,7 @@
           "kind": "kit",
           "supplier": "kits.example.edu",
           "sha256": "da83469d88e57d080196323e17dc3be54589a534074e800cb74bf16741252e71",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "certified"
       },
@@ -214,7 +238,7 @@
           "kind": "kit",
           "supplier": "kits.example.edu",
           "sha256": "cb32eca86853f4f3ac32daaed7a4a1ba5c223c1ccc30a676c62cfedecb4877cf",
-          "key": "BatMj6PDNJb2NeGNx7UlvRenRqtEHvyhyY1Vk1Rv6Zk"
+          "key": "VcBe42bc7bKiPeQdEEESBcaxihODbY0aCOpVREcPvBw"
         },
         "answer": "key-mismatch"
       },
@@ -223,7 +247,7 @@
           "kind": "kit",
           "supplier": "kits.example.edu",
           "sha256": "5237c26c29a4e49ffe5bdb734f52ce95fa35efc12e8ac75412f5081d602a4224",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "revoked"
       },
@@ -231,7 +255,7 @@
         "ask": {
           "kind": "hosted-kit",
           "origin": "https://kits.example.edu",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "certified"
       },
@@ -239,7 +263,7 @@
         "ask": {
           "kind": "hosted-kit",
           "origin": "https://lab.example.edu",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "certified"
       },
@@ -247,7 +271,7 @@
         "ask": {
           "kind": "hosted-kit",
           "origin": "https://elsewhere.example.com",
-          "key": "9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
         },
         "answer": "not-listed"
       },
@@ -256,7 +280,7 @@
           "kind": "supplier",
           "type": "waypoint-supplier",
           "machineName": "sites.example.edu",
-          "key": "RXnnwhDJPMvzLTCQLNYqCa5i5x3vFgHyGR-g06TtJ3U"
+          "key": "I0rzwPbGpCrZbtJ3n5dkwfvAUDhB8z2WBx1L_1BPzm4"
         },
         "answer": "certified"
       },
@@ -265,7 +289,7 @@
           "kind": "supplier",
           "type": "theme-supplier",
           "machineName": "themes.example.edu",
-          "key": "8l7SllQ4_PM7UBrjGeT_Ej5QBp6EpliUPJYv7raDOUc"
+          "key": "urQNSVJNaV1S2pHojd5vFEygdCG1QZufYdjhYH2vUwA"
         },
         "answer": "revoked"
       },
@@ -288,7 +312,7 @@
           "kind": "supplier",
           "type": "kit-supplier",
           "machineName": "stolen.example.edu",
-          "key": "spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"
+          "key": "GCdA6xES9up6PL3CCnuiyKbACa3cWqOoculC2lfCDcI"
         },
         "answer": "blocked"
       },
@@ -297,7 +321,7 @@
           "kind": "kit",
           "supplier": "stolen.example.edu",
           "sha256": "da83469d88e57d080196323e17dc3be54589a534074e800cb74bf16741252e71",
-          "key": "spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"
+          "key": "GCdA6xES9up6PL3CCnuiyKbACa3cWqOoculC2lfCDcI"
         },
         "answer": "blocked"
       },
@@ -305,7 +329,7 @@
         "ask": {
           "kind": "hosted-kit",
           "origin": "https://stolen.example.edu",
-          "key": "spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"
+          "key": "GCdA6xES9up6PL3CCnuiyKbACa3cWqOoculC2lfCDcI"
         },
         "answer": "blocked"
       },
@@ -314,40 +338,96 @@
           "kind": "supplier",
           "type": "kit-supplier",
           "machineName": "unknown.example.com",
-          "key": "BatMj6PDNJb2NeGNx7UlvRenRqtEHvyhyY1Vk1Rv6Zk"
+          "key": "VcBe42bc7bKiPeQdEEESBcaxihODbY0aCOpVREcPvBw"
         },
         "answer": "not-listed"
+      },
+      {
+        "ask": {
+          "kind": "supplier",
+          "type": "lab-supplier",
+          "machineName": "labs.example.edu",
+          "key": "psYI7Ci-yERWK8p-_Tx5MXzajA6uiSNaHnmkWxzeJHE"
+        },
+        "answer": "certified"
+      },
+      {
+        "ask": {
+          "kind": "supplier",
+          "type": "lab-supplier",
+          "machineName": "labs.example.edu",
+          "key": "VcBe42bc7bKiPeQdEEESBcaxihODbY0aCOpVREcPvBw"
+        },
+        "answer": "key-mismatch"
+      },
+      {
+        "ask": {
+          "kind": "supplier",
+          "type": "kit-supplier",
+          "machineName": "labs.example.edu",
+          "key": "psYI7Ci-yERWK8p-_Tx5MXzajA6uiSNaHnmkWxzeJHE"
+        },
+        "answer": "not-listed"
+      },
+      {
+        "ask": {
+          "kind": "kit",
+          "supplier": "kits.example.edu",
+          "sha256": "0ae8eaf5a2f83293cae2c69e99520d52f52dcd81a0146652dc8b8afa98609bc4",
+          "key": "CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"
+        },
+        "answer": "blocked"
+      },
+      {
+        "ask": {
+          "kind": "kit",
+          "supplier": "unknown.example.com",
+          "sha256": "0ae8eaf5a2f83293cae2c69e99520d52f52dcd81a0146652dc8b8afa98609bc4",
+          "key": "VcBe42bc7bKiPeQdEEESBcaxihODbY0aCOpVREcPvBw"
+        },
+        "answer": "blocked"
+      },
+      {
+        "ask": {
+          "kind": "waypoint",
+          "sha256": "576855ec058007c0018c73b157fea654fb23633a395ef0216f8d8572ad6ed5e9"
+        },
+        "answer": "blocked"
       }
     ],
     "tookOver": false,
     "root": {
       "keys": {
-        "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020": "i4uTQBdfkk3fYkN4lH7JNP_SHNS60eaO03z-M8Axaxc"
+        "8a74ccf076b39616fca437641e7ef95749021166a6b806b108eb93e60b903d93": "iZy_mxUhBlY3aBYXNCJMi-ufHia1FsfiLPKp3nF4JBg"
       },
       "threshold": 1,
       "next": {
         "keys": {
-          "3be91dda5cce69f225ae342f634ffde152459fc9a4e39eca919569cea3539492": "0Pobd7vqvR1hUEQttSee-1gIkg81c29wnXM--__TguI"
+          "763ab6fe73d4c5d744b7ae7c98905d15b063e0b758bf2a2b1ab435bbba845080": "GshlG6_T_H1e0n9vcCKdOeGNKxIkk55D3A2wPwIbRvk"
         },
         "threshold": 1
       }
     },
     "state": {
       "version": 3,
-      "sha256": "8fd24f7ce797f702e5150169d5fe91209b51693a2c8a92c09bfa6b60696cacb5",
+      "sha256": "615804280673f7a58cbd3ae23b330670951a45d323f2c57d4fb2456d68c08f2c",
       "root": {
         "version": 1,
-        "sha256": "4ccc7af013b5c0a05d4f093e19e8bfb8dcf40141bbf9e97588990438c5e4e780"
+        "sha256": "28e4a44640ef2c7bd03088448afce5c76d553189da0752203956eb7346971e28"
       },
       "certify": {
         "version": 1,
-        "sha256": "0b231d5575e18b8ad2cb7b4594383928017e501a16ea5e74bf602eff66df8943"
+        "sha256": "0f2e968df4fa908b007870fa21caf0c83957497ea50f9cb5a75566e8b3c49517"
       },
       "revoke": {
         "version": 2,
-        "sha256": "3b8e4298d09016889a84c788b3c2bcddd51fa48e3bb152796a4d58c86b1c967e"
+        "sha256": "c8ee257efda5accff1cdc303f11773832050fc8cf4a62e4a965c942cb9b6bd8a"
       },
-      "compromised": ["spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"]
+      "compromised": ["GCdA6xES9up6PL3CCnuiyKbACa3cWqOoculC2lfCDcI"],
+      "malicious": [
+        "kit:0ae8eaf5a2f83293cae2c69e99520d52f52dcd81a0146652dc8b8afa98609bc4",
+        "waypoint:576855ec058007c0018c73b157fea654fb23633a395ef0216f8d8572ad6ed5e9"
+      ]
     }
   }
 }

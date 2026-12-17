@@ -21,8 +21,11 @@ export const SUPPLIER_TYPES = [
   "plugin-supplier",
   "theme-supplier",
   "waypoint-supplier",
+  "lab-supplier",
   "cdn-supplier",
 ];
+// the things a hash revocation can name
+export const HASH_TYPES = ["kit", "waypoint"];
 
 const isObject = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -36,7 +39,9 @@ const canonical64 = (text, bytes) => {
   const decoded = Buffer.from(text, "base64url");
   return decoded.length === bytes && decoded.toString("base64url") === text;
 };
-const isKey = (value) =>
+// An Ed25519 public key as trust lists and supplier files (identity.keys)
+// spell it: raw 32 bytes, base64url, one spelling only.
+export const isKey = (value) =>
   typeof value === "string" && KEY.test(value) && canonical64(value, 32);
 const isVersion = (value) => Number.isSafeInteger(value) && value >= 1;
 const isTime = (value) =>
@@ -208,6 +213,11 @@ function shapeOk(list) {
     list.revoke.entries.every(
       (entry) => entry.type !== "key" || isKey(entry.key),
     ) &&
+    list.revoke.entries.every(
+      (entry) =>
+        !HASH_TYPES.includes(entry.type) ||
+        (typeof entry.sha256 === "string" && HEX64.test(entry.sha256)),
+    ) &&
     signaturesOk(list.signatures)
   );
 }
@@ -229,16 +239,26 @@ const plainRoot = (root) => ({
   },
 });
 
+// The hashes a list revokes as malicious, as "<type>:<sha256>", sorted.
+const maliciousIn = (list) =>
+  list.revoke.entries
+    .filter(
+      (entry) =>
+        HASH_TYPES.includes(entry.type) && entry.reason === "malicious",
+    )
+    .map((entry) => `${entry.type}:${entry.sha256}`);
+
 const refuse = (error, role) =>
   role ? { ok: false, error, role } : { ok: false, error };
 
 // Checks a version 2 list. Returns { ok: true, root, tookOver, state,
-// entries, revocations, compromised } or { ok: false, error, role? }.
+// entries, revocations, compromised, malicious } or { ok: false, error,
+// role? }.
 // Checks run in this order and the first failure is the answer:
 //   unsupported-version, malformed, bad-takeover, bad-root-signature,
 //   root-expired, bad-signature (revoke, then timestamp, then certify),
 //   expired, rollback / version-reused (root, timestamp, certify, revoke),
-//   revocation-dropped.
+//   revocation-dropped (a compromised key or a malicious hash left out).
 export function verify(list, options = {}) {
   try {
     return check(list, options);
@@ -349,7 +369,8 @@ function check(list, { root: trusted, state = null, now = new Date() }) {
     }
   }
 
-  // a compromise revocation is never taken back
+  // a hard block is never taken back: a key revoked for compromise, or a
+  // hash revoked as malicious
   const listed = new Set(
     list.revoke.entries
       .filter((entry) => entry.type === "key" && entry.reason === "compromise")
@@ -358,15 +379,24 @@ function check(list, { root: trusted, state = null, now = new Date() }) {
   for (const key of previouslyCompromised) {
     if (!listed.has(key)) return refuse("revocation-dropped");
   }
+  const malicious = new Set(maliciousIn(list));
+  for (const item of state?.malicious || []) {
+    if (!malicious.has(item)) return refuse("revocation-dropped");
+  }
 
   return {
     ok: true,
     root: plainRoot(root),
     tookOver,
-    state: { ...next, compromised: [...compromised].sort() },
+    state: {
+      ...next,
+      compromised: [...compromised].sort(),
+      malicious: [...malicious].sort(),
+    },
     entries: list.certify.entries,
     revocations: list.revoke.entries,
     compromised: [...compromised].sort(),
+    malicious: [...malicious].sort(),
   };
 }
 
@@ -379,7 +409,8 @@ const originOf = (url) => {
 };
 
 // How a verified list answers for one thing, as a Workbench shows it:
-//   blocked       signed by a key revoked for compromise; no override
+//   blocked       signed by a key revoked for compromise, or a Kit or
+//                 Waypoint hash revoked as malicious; no override
 //   revoked       certification taken back; a super admin may override, logged
 //   key-mismatch  listed, but not with this key; treated as untrusted
 //   hax-approved  a file Kit whose exact hash HAX approved
@@ -402,6 +433,7 @@ export function lookup(result, question) {
         }
       : question;
   const compromised = new Set(result.compromised);
+  const malicious = new Set(result.malicious || []);
   const policy = result.revocations.filter(
     (entry) => entry.reason === "policy",
   );
@@ -426,6 +458,8 @@ export function lookup(result, question) {
     return supplier(ask.type, ask.machineName, ask.key);
   }
   if (ask.kind === "kit") {
+    // a malicious pack is blocked whoever signed it
+    if (malicious.has(`kit:${ask.sha256}`)) return "blocked";
     const answer = supplier("kit-supplier", ask.supplier, ask.key);
     if (answer !== "certified") return answer;
     if (
@@ -455,6 +489,7 @@ export function lookup(result, question) {
     return supplier("kit-supplier", entry.machineName, ask.key);
   }
   if (ask.kind === "waypoint") {
+    if (malicious.has(`waypoint:${ask.sha256}`)) return "blocked";
     if (
       policy.some(
         (entry) => entry.type === "waypoint" && entry.sha256 === ask.sha256,

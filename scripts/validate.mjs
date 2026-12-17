@@ -4,7 +4,8 @@
 //   first dot picks its schema; examples/definitions/ use waypoint and
 //   examples/suppliers/ use waypoint-supplier);
 // - a supplier file must also keep the rules a schema can't say: unique ids,
-//   every listed URL on one origin, and one sign-in for all its Waypoints;
+//   every listed URL on one origin, one sign-in for all its Waypoints, and
+//   each key in identity.keys spelled one way only, as in trust list v2;
 // - every trust list must also carry a good signature, and any entry whose
 //   definition is in examples/definitions/ must match its hash (a version 2
 //   list is checked against the test-only example root in
@@ -18,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { definitionHash, verifyTrustList } from "./canonical.mjs";
-import { verify as verifyTrustList2 } from "./verify-trust-list.mjs";
+import { isKey, verify as verifyTrustList2 } from "./verify-trust-list.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -72,6 +73,12 @@ const originOf = (url) => {
 // Supplier rules a JSON schema can't express.
 function supplierProblems(supplier) {
   const problems = [];
+  // a key has one spelling: unused trailing bits are zero
+  for (const key of supplier.identity.keys || []) {
+    if (!isKey(key)) {
+      problems.push(`/identity/keys ${key}: not one Ed25519 key's spelling`);
+    }
+  }
   const ids = new Set();
   const origins = new Set();
   const signIns = new Set();

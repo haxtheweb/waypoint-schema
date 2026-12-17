@@ -25,7 +25,7 @@ HAX tells the story as a build that scales from a model rocket kit to a space ag
 
 ## Waypoint suppliers
 
-A supplier lists its Waypoints in one **supplier file**, validated by [`schemas/waypoint-supplier.schema.json`](schemas/waypoint-supplier.schema.json). It names the supplier (`identity`, shaped like a Waypoint's, plus an optional `source` link to its code) and lists each Waypoint as an `id` and its full `definition`. An example is [`examples/suppliers/sample-campus.json`](examples/suppliers/sample-campus.json): one campus supplying public, open course material, course-only, news and archive Waypoints.
+A supplier lists its Waypoints in one **supplier file**, validated by [`schemas/waypoint-supplier.schema.json`](schemas/waypoint-supplier.schema.json). It names the supplier (`identity`, shaped like a Waypoint's, plus an optional `source` link to its code and optional `keys`) and lists each Waypoint as an `id` and its full `definition`. An example is [`examples/suppliers/sample-campus.json`](examples/suppliers/sample-campus.json): one campus supplying public, open course material, course-only, news and archive Waypoints.
 
 Suppliers come two ways:
 
@@ -36,6 +36,7 @@ Suppliers come two ways:
 - **Names.** Each `id` is unique within its supplier. A Workbench and a site refer to a Waypoint as `<supplier machineName>#<id>`, for example `sites.example.edu#course`.
 - **One origin.** Every URL any of its Waypoints lists in `connect`, `status` or `endpoints` **must** be on the origin the supplier file is served from.
 - **One sign-in.** Every Waypoint in one supplier file that signs in with `oauth2-pkce` **must** list the same `connect.authorize` and `connect.token`. A Workbench signs a person in to a supplier once and uses that for all of its Waypoints.
+- **Keys.** `identity.keys` optionally lists the supplier's public Ed25519 keys, spelled as in [trust list version 2](#trust-list-version-2) (raw 32 bytes, base64url, one spelling only), so a list publisher can find them. These keys are **never trusted on their own**: only a key pinned on a trust list the install trusts counts. A Workbench never treats a supplier as certified because of a key in its own file. Listing a new key here is how a supplier announces a rotation; it takes effect only once a list pins it. [`examples/suppliers/sample-with-keys.json`](examples/suppliers/sample-with-keys.json) lists two.
 - **Install control.** An install **may** turn off any supplier, built-in or hosted, and any single Waypoint within one. A multi-tenant install such as HAXiam lets its admin decide which Waypoints its people see, for example only the institution's own supplier plus this computer. A person can't turn back on what their install turned off.
 
 ## The definition
@@ -160,13 +161,14 @@ A Workbench **should** check a site against the account's limits before sending 
 
 hax.cloud is not the only authority. A **trust list** is a signed list of what its publisher certifies: Waypoint suppliers and suppliers of every other kind, single Waypoints, and Kits HAX approved by their hash, with revocations. Each HAX install chooses which lists it trusts, and the receiver always decides: nothing is trusted because the sender says so.
 
-| Where the Waypoint is listed              | Shown as                                                      |
-| ----------------------------------------- | ------------------------------------------------------------- |
-| On the hax.cloud list                     | Certified by hax.cloud                                        |
-| On an organization's list                 | Certified for that organization's people                      |
-| Certification taken back for policy       | A warning a super admin can override; each override is logged |
-| Its supplier's key revoked for compromise | Blocked, with no override                                     |
-| On no list the install trusts             | A warning before connecting, with no extra limits             |
+| Where the Waypoint is listed               | Shown as                                                      |
+| ------------------------------------------ | ------------------------------------------------------------- |
+| On the hax.cloud list                      | Certified by hax.cloud                                        |
+| On an organization's list                  | Certified for that organization's people                      |
+| Certification taken back for policy        | A warning a super admin can override; each override is logged |
+| Its supplier's key revoked for compromise  | Blocked, with no override                                     |
+| Its definition's hash revoked as malicious | Blocked, with no override                                     |
+| On no list the install trusts              | A warning before connecting, with no extra limits             |
 
 - **A certified Waypoint supplier** is certified at its origin, for every Waypoint its supplier file lists (`<supplier machineName>#<id>`), with its pinned key. Its supplier file is fetched from the entry's `definition` address, on that one origin.
 - **A certified single Waypoint** is pinned by the `sha256` of its definition: SHA-256, in hex, of the definition's RFC 8785 canonical JSON with any top-level `$schema` member left out. A definition that changes is no longer certified until the list is reissued.
@@ -191,27 +193,28 @@ Each role has a `threshold`: how many different keys must sign. One online key m
 
 **Entries in `certify`:**
 
-- **A supplier**, one entry per kind it serves: `type` is `kit-supplier`, `plugin-supplier`, `theme-supplier`, `waypoint-supplier` or `cdn-supplier`. It names the supplier's `machineName`, its pinned public `keys`, and the `definition` address of its supplier file (required for Kit and Waypoint suppliers, which have one). `sha256` optionally pins one exact version of that file. A Kit supplier may list other `origins` where its hosted Kits run.
+- **A supplier**, one entry per kind it serves: `type` is `kit-supplier`, `plugin-supplier`, `theme-supplier`, `waypoint-supplier`, `lab-supplier` or `cdn-supplier`. It names the supplier's `machineName`, its pinned public `keys`, and the `definition` address of its supplier file (required for Kit, Waypoint and lab suppliers, which have one: `/.well-known/kit-supplier.json`, `/.well-known/waypoint-supplier.json` or `/.well-known/lab-supplier.json`). A lab supplier is defined by the lab spec (https://github.com/haxtheweb/lab-schema). `sha256` optionally pins one exact version of that file. A Kit supplier may list other `origins` where its hosted Kits run.
 - **A single Waypoint** (`type: "waypoint"`): its `machineName`, `definition` and the `sha256` of its definition, as in version 1.
 - **A HAX approved Kit** (`type: "kit"`): the `supplier` whose key signs it, the Kit's `id`, and the `sha256` of the pack file's bytes exactly as downloaded.
 
-**Entries in `revoke`:** a `key`, with `reason` `compromise` or `policy`; a supplier's certification for one kind (`type` as above, `machineName`), always `policy`; or a `kit` or `waypoint` hash, always `policy`. Each may carry a plain `note` for the admin.
+**Entries in `revoke`:** a `key`, with `reason` `compromise` or `policy`; a supplier's certification for one kind (`type` as above, `machineName`), always `policy`; or a `kit` or `waypoint` hash, with `reason` `policy` or `malicious`. Each may carry a plain `note` for the admin.
 
 **Signatures.** Each signature is `{ keyId, sig }`. `sig` is Ed25519, base64url, over the RFC 8785 canonical JSON of `{ "trustList": 2, "publisher": <publisher.machineName>, "role": <role>, "signed": <the part without its signatures> }`. For the timestamp the part is the whole list without `signatures` and `$schema`. Naming the role and the publisher keeps a signature from being moved to another part or another list. `keyId` is the SHA-256, in hex, of the raw 32-byte key. Keys and signatures are base64url with no padding and exactly one spelling: unused trailing bits are zero.
 
 #### Rules a Workbench keeps
 
 - **Trust comes from the install, never from the list.** The root keys are the install's own: HAXcms core ships hax.cloud's root key and its separately held next key, and an organization adds its own root. The list's publisher carries no key. The algorithm is always Ed25519, a key is used only from the role's own key set, and a `keyId` is worked out from the key, never taken on trust. Each different key counts once toward a threshold.
-- **Check in this order, and refuse at the first failure:** the version (`unsupported-version`), the shape (`malformed`), a takeover (`bad-takeover`), the root's signatures (`bad-root-signature`) and expiry (`root-expired`), then the `revoke`, timestamp and `certify` signatures (`bad-signature`), the list's expiry (`expired`), versions (`rollback`, `version-reused`) and dropped revocations (`revocation-dropped`). The test vectors use these names.
+- **Check in this order, and refuse at the first failure:** the version (`unsupported-version`), the shape (`malformed`), a takeover (`bad-takeover`), the root's signatures (`bad-root-signature`) and expiry (`root-expired`), then the `revoke`, timestamp and `certify` signatures (`bad-signature`), the list's expiry (`expired`), versions (`rollback`, `version-reused`) and dropped hard blocks (`revocation-dropped`). The test vectors use these names.
 - **Versions only go up.** A Workbench keeps, from the last list it accepted, each part's version and the hash of its contents. It refuses a lower version of the list or of any part, and the same version with different contents. So nobody can serve an older list that is missing a revocation, even with a fresh timestamp.
 - **An expired list can't be checked.** Content still opens, and a custom theme is treated as untrusted. A Workbench keeps the last list it accepted, so a Kit checked against a list that hasn't expired keeps working until that list expires.
 - **A takeover is signed only by the next keys.** The current root's keys never count on one, so a stolen root can't name its own successor. The takeover names a new root, with its own next keys; the install keeps it and checks the rest of the list with it. A takeover that names the root the install already holds needs nothing more.
-- **Supplier keys are pinned.** A key in a supplier's own file counts only if the list pins it. A supplier whose key doesn't match is treated as untrusted. A supplier rotates by having its old key sign the new one and the list pin the new key.
+- **Supplier keys are pinned.** A key in a supplier's own file (`identity.keys`) is never trusted on its own: it counts only if a list the install trusts pins it. A supplier whose key doesn't match is treated as untrusted. A supplier rotates by having its old key sign the new one and the list pin the new key.
 - **Certifying a supplier means trusting its key.** Anything it signs, including a new Kit or version it publishes later, shows as "from a certified supplier". It is made available; the install or the person still turns on what they want, and nothing new turns on by itself. Updates to an installed Kit are accepted only from the key that signed it, or a key that key handed off to.
 - **"HAX approved" is per hash, and a person decides it.** A pack shows "HAX approved" only when its exact `sha256` is a `kit` entry and it carries a good signature from that supplier's pinned key. The hash is checked before anything is unpacked or parsed. A person at HAX reviews the pack and approves it; automated checks run on everything as a backstop, and never approve on their own. A changed pack has a new hash, so it shows only as "from a certified supplier" until it is approved again.
 - **Hosted Kits are trusted only through their supplier.** A hosted Kit is a running service with nothing fixed to hash. It shows at most "from a certified supplier", and only when it runs on its supplier's `definition` origin or one of its pinned `origins`, with the supplier's pinned key.
 - **A key revoked for compromise is a hard block.** Anything it signed is refused on every install, with no override, including an install that trusts the same supplier through its own root. A compromise revocation is never taken back: a later list that leaves one out is refused. The supplier makes a new key and has it pinned again.
-- **A policy revocation is a warning.** It takes back a certification or a "HAX approved" stamp. A super admin can override it, and each override is logged with who did it and when.
+- **A hash revoked as malicious is a hard block too.** A `kit` or `waypoint` revocation with `reason` `malicious` blocks that exact pack or definition on every install, with no override, whoever signed or certified it, even when a list also approves it. It is never taken back: a later list that leaves it out, or makes it `policy`, is refused.
+- **A policy revocation is a warning.** It takes back a certification or a "HAX approved" stamp. A super admin can override it, and each override is logged with who did it and when. A later list may take a policy revocation back.
 - **Revocations reach across lists.** A revocation on any list the install trusts applies to everything the install trusts, whichever list certified it.
 - **Built-in Kits** ship with HAXcms core and are certified because they ship. They need no entry.
 - **Every published version of hax.cloud's list is kept in a public git repository,** so anyone can spot a version that shouldn't exist.
@@ -219,6 +222,8 @@ Each role has a `threshold`: how many different keys must sign. One online key m
 #### Test vectors
 
 [`tests/trust-vectors/`](tests/trust-vectors/) holds valid and refused lists, each with the root, the kept state, the time and the expected answer, and for valid lists what each thing should show as. Both specs carry the same folder. The Node and PHP backends and Make must give the same answers. [`scripts/verify-trust-list.mjs`](scripts/verify-trust-list.mjs) is the reference check the vectors were made with; it is not a runtime library. [`scripts/sign-trust-list.mjs`](scripts/sign-trust-list.mjs) signs a list by role. `npm run trust-vectors` makes the vectors again with new throwaway keys. Their private halves are never written down, and nothing should ever trust them.
+
+**Two copies, one manifest.** The files both specs share (this schema, the reference check, the signer, the vectors and the v2 example) are listed with their SHA-256 in [`tests/trust-shared.sha256`](tests/trust-shared.sha256), the same file in both repositories. `npm test` fails when a local copy doesn't match it. A change to a shared file lands in both repositories in step, with the same manifest (`npm run trust-shared` writes it).
 
 ### Trust list version 1
 
@@ -232,7 +237,7 @@ Version 1 ([`schemas/trust-list.schema.json`](schemas/trust-list.schema.json)) i
 
 ### Supported Waypoints
 
-A Workbench builds its "Publish to" list from the definitions named in the trust lists it trusts, plus any Waypoint a person connects by its address. Make (browser.hax.cloud) loads the hax.cloud list, so adding a Waypoint there, Surge through HAX's bridge included, makes it available in Make with no change to Make's code. Each definition is fetched from the entry's `definition` address and used only if its hash matches the entry. A Waypoint whose supplier is revoked or blocked is left out of "Publish to", or shown with its warning.
+A Workbench builds its "Publish to" list from the definitions named in the trust lists it trusts, plus any Waypoint a person connects by its address. Make (browser.hax.cloud) loads the hax.cloud list, so adding a Waypoint there, Surge through HAX's bridge included, makes it available in Make with no change to Make's code. Each definition is fetched from the entry's `definition` address and used only if its hash matches the entry. A Waypoint whose supplier is revoked or blocked is left out of "Publish to", or shown with its warning. A Waypoint whose definition hash is revoked as malicious is always left out.
 
 `scripts/sign-trust-list.mjs` signs a list of either version; `scripts/canonical.mjs` has the canonicalization, hashing and version 1 verification, and `scripts/verify-trust-list.mjs` the version 2 reference check.
 
@@ -339,4 +344,4 @@ Waypoints are where a site goes. A **Kit** is where a site starts, and a **Kit s
 
 ## Running your own Waypoint
 
-Serve a supplier file that validates against [`schemas/waypoint-supplier.schema.json`](schemas/waypoint-supplier.schema.json) at `/.well-known/waypoint-supplier.json`, listing each Waypoint you offer, answer the calls their capabilities need, and keep the security invariants. [`examples/suppliers/sample-campus.json`](examples/suppliers/sample-campus.json) supplies several Waypoints from one campus. [`examples/definitions/sample-campus.json`](examples/definitions/sample-campus.json) is a launch-only static host and [`examples/definitions/hax-lite.json`](examples/definitions/hax-lite.json) a hosted HAXcms with a live runtime. To check a Waypoint, run the conformance suite in [`tests/conformance/`](tests/conformance/) against it (it reads the supplier file and checks every Waypoint in it, then tests one: the first, or the one `--waypoint <id>` names): `npm run conformance -- --url https://<your host>`. To be listed on hax.cloud (through suppliers.hax.cloud) or an organization's list, ask that list's publisher to certify it, with your supplier file's address and your public key. Keep your private key to yourself.
+Serve a supplier file that validates against [`schemas/waypoint-supplier.schema.json`](schemas/waypoint-supplier.schema.json) at `/.well-known/waypoint-supplier.json`, listing each Waypoint you offer, answer the calls their capabilities need, and keep the security invariants. [`examples/suppliers/sample-campus.json`](examples/suppliers/sample-campus.json) supplies several Waypoints from one campus. [`examples/definitions/sample-campus.json`](examples/definitions/sample-campus.json) is a launch-only static host and [`examples/definitions/hax-lite.json`](examples/definitions/hax-lite.json) a hosted HAXcms with a live runtime. To check a Waypoint, run the conformance suite in [`tests/conformance/`](tests/conformance/) against it (it reads the supplier file and checks every Waypoint in it, then tests one: the first, or the one `--waypoint <id>` names): `npm run conformance -- --url https://<your host>`. To be listed on hax.cloud (through suppliers.hax.cloud) or an organization's list, ask that list's publisher to certify it, with your supplier file's address and your public key. You can also list the key in `identity.keys`. Keep your private key to yourself.

@@ -1,14 +1,14 @@
 {
-  "description": "A key id must be the hash of its own key.",
+  "description": "Someone with only the timestamp key changes a pinned key and re-signs the list. certify no longer matches.",
   "now": "2027-01-10T00:00:00Z",
   "root": {
     "keys": {
-      "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020": "i4uTQBdfkk3fYkN4lH7JNP_SHNS60eaO03z-M8Axaxc"
+      "8a74ccf076b39616fca437641e7ef95749021166a6b806b108eb93e60b903d93": "iZy_mxUhBlY3aBYXNCJMi-ufHia1FsfiLPKp3nF4JBg"
     },
     "threshold": 1,
     "next": {
       "keys": {
-        "3be91dda5cce69f225ae342f634ffde152459fc9a4e39eca919569cea3539492": "0Pobd7vqvR1hUEQttSee-1gIkg81c29wnXM--__TguI"
+        "763ab6fe73d4c5d744b7ae7c98905d15b063e0b758bf2a2b1ab435bbba845080": "GshlG6_T_H1e0n9vcCKdOeGNKxIkk55D3A2wPwIbRvk"
       },
       "threshold": 1
     }
@@ -27,32 +27,34 @@
       "version": 1,
       "expires": "2028-01-01T00:00:00Z",
       "keys": {
-        "89e451d14196db97f4d4651d24a67227cf740ee81c314bfc5a12a36ea6580de0": "2rrrgYmtEGRLoeAM8Gtsay_LVL8c5dIfyX8vYldxIwk"
+        "60e47c83cbfbd8805a01ffe8f1699efe16917c5da5630dc933f45be8116a5b94": "8oP_D0T-b045aVjpZu2emeXwel2IRgh3vvAX_huZjt8",
+        "9d0f7c4dbc6a9ba9f5d48cc09a038ce85a4fa0a1662237368afb9f5c3264f1a7": "rS8ldWKgQgp0KjXCFUEj68aScT8H_Gfl2Wr_0-XIUaQ",
+        "0b389db25cad7e650b2f30c5ac133fca853068b90c78111053d775ee3518a45e": "8PDkbYCUW660SrsXQZ1BgoqXeK2mZRFj2M-EDpZAnZU"
       },
       "roles": {
         "certify": {
           "keys": [
-            "89e451d14196db97f4d4651d24a67227cf740ee81c314bfc5a12a36ea6580de0"
+            "60e47c83cbfbd8805a01ffe8f1699efe16917c5da5630dc933f45be8116a5b94"
           ],
           "threshold": 1
         },
         "revoke": {
           "keys": [
-            "89e451d14196db97f4d4651d24a67227cf740ee81c314bfc5a12a36ea6580de0"
+            "9d0f7c4dbc6a9ba9f5d48cc09a038ce85a4fa0a1662237368afb9f5c3264f1a7"
           ],
           "threshold": 1
         },
         "timestamp": {
           "keys": [
-            "89e451d14196db97f4d4651d24a67227cf740ee81c314bfc5a12a36ea6580de0"
+            "0b389db25cad7e650b2f30c5ac133fca853068b90c78111053d775ee3518a45e"
           ],
           "threshold": 1
         }
       },
       "signatures": [
         {
-          "keyId": "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020",
-          "sig": "UDNllmU_0fiz1ZqerueLCF2JyYQhtKZ5Iq4Hmxz3Jhzl--aomY_MV-ac0-vztqwa68WH_lfUCPGM8tSmBAe_BA"
+          "keyId": "8a74ccf076b39616fca437641e7ef95749021166a6b806b108eb93e60b903d93",
+          "sig": "rixL2KKIoxwkSKuyb7JllBcLLw5AMvquykllvwVCdigdpFI4dGGZ6CpbhhqqlIvZrWVn5ofFGZMyGqb5q4xnCw"
         }
       ]
     },
@@ -63,7 +65,7 @@
           "type": "kit-supplier",
           "machineName": "kits.example.edu",
           "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
-          "keys": ["9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"],
+          "keys": ["VcBe42bc7bKiPeQdEEESBcaxihODbY0aCOpVREcPvBw"],
           "origins": ["https://lab.example.edu"]
         },
         {
@@ -83,30 +85,42 @@
           "type": "waypoint-supplier",
           "machineName": "sites.example.edu",
           "definition": "https://sites.example.edu/.well-known/waypoint-supplier.json",
-          "keys": ["RXnnwhDJPMvzLTCQLNYqCa5i5x3vFgHyGR-g06TtJ3U"]
+          "keys": ["I0rzwPbGpCrZbtJ3n5dkwfvAUDhB8z2WBx1L_1BPzm4"]
         },
         {
           "type": "theme-supplier",
           "machineName": "themes.example.edu",
-          "keys": ["8l7SllQ4_PM7UBrjGeT_Ej5QBp6EpliUPJYv7raDOUc"]
+          "keys": ["urQNSVJNaV1S2pHojd5vFEygdCG1QZufYdjhYH2vUwA"]
         },
         {
           "type": "kit-supplier",
           "machineName": "stolen.example.edu",
           "definition": "https://stolen.example.edu/.well-known/kit-supplier.json",
-          "keys": ["spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"]
+          "keys": ["GCdA6xES9up6PL3CCnuiyKbACa3cWqOoculC2lfCDcI"]
         },
         {
           "type": "waypoint",
           "machineName": "sites.example.edu",
           "definition": "https://sites.example.edu/.well-known/waypoint.json",
           "sha256": "a9ee43d5a0901fef67a645fee159809b4c6ec731783a22b002b65c1fd199695a"
+        },
+        {
+          "type": "lab-supplier",
+          "machineName": "labs.example.edu",
+          "definition": "https://labs.example.edu/.well-known/lab-supplier.json",
+          "keys": ["psYI7Ci-yERWK8p-_Tx5MXzajA6uiSNaHnmkWxzeJHE"]
+        },
+        {
+          "type": "waypoint",
+          "machineName": "bad.example.com",
+          "definition": "https://bad.example.com/.well-known/waypoint.json",
+          "sha256": "576855ec058007c0018c73b157fea654fb23633a395ef0216f8d8572ad6ed5e9"
         }
       ],
       "signatures": [
         {
-          "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
-          "sig": "vwTlq9jc50UM9sHAjjkriE91O0uZoPDQonSzReb_ftO8EBg7g0IYd3fkphIZZLuUw8Gn3lOvt-ykf_jhYmfFDQ"
+          "keyId": "60e47c83cbfbd8805a01ffe8f1699efe16917c5da5630dc933f45be8116a5b94",
+          "sig": "ITsb8d4-RnuqIf9N8spC9Tmqk8EmfWiCyzxUl0yZb3dh17AcAdnR1yUBtPOy8ESa0LzIzhTa3l8M6YPvO9ZvDA"
         }
       ]
     },
@@ -115,20 +129,21 @@
       "entries": [],
       "signatures": [
         {
-          "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
-          "sig": "nUGsuduirtTLDLrmWRW8r-wvEK0Knl9Gz2W8hajvkxuurBRBcYnbIYVZoCLWW3Vh1X26SEdAEfjhwshnndYwAA"
+          "keyId": "9d0f7c4dbc6a9ba9f5d48cc09a038ce85a4fa0a1662237368afb9f5c3264f1a7",
+          "sig": "JDjwfsx0apl7K7zyRxdvhYvIYy6YKsvNO9PvcmV57q2R2Pk22mbCcEJA5mVCxLkWC6b0rW4Oh5qp3YC_XGzkBQ"
         }
       ]
     },
     "signatures": [
       {
-        "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
-        "sig": "X5QaQLwxCr1XazBgujU02-OBIcOrQxyOKTtZzHIkZRrAIo4lgrP_9N81kz3xn2dOPOWJYgfRcWcuPqFwBQRICA"
+        "keyId": "0b389db25cad7e650b2f30c5ac133fca853068b90c78111053d775ee3518a45e",
+        "sig": "ix4GUdf3CwQWj6avaKlBpHCcgoWzyH1FZHD-8GVF7PNs6tlmdS3izYZSgaaqHkaehgH79rWcLIFVDXraFVXPBw"
       }
     ]
   },
   "expect": {
     "ok": false,
-    "error": "malformed"
+    "error": "bad-signature",
+    "role": "certify"
   }
 }
