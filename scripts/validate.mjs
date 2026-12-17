@@ -12,6 +12,9 @@
 // - every file under tests/invalid/ must be rejected.
 //
 // Exits non-zero on any problem. `npm test` runs this.
+//
+// The same checks for one file are exported for the waypoint-validate bin
+// (scripts/waypoint-validate.mjs): checkWaypointFile and supplierProblems.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,15 +46,22 @@ for (const { name, file } of list("schemas")) {
   schemas[name.replace(/\.schema\.json$/, "")] = schema.$id;
 }
 
-const definitionsByMachineName = new Map();
-for (const { file } of list("examples/definitions")) {
-  const definition = read(file);
-  definitionsByMachineName.set(definition.identity?.machineName, definition);
-}
-const suppliersByMachineName = new Map();
-for (const { file } of list("examples/suppliers")) {
-  const supplier = read(file);
-  suppliersByMachineName.set(supplier.identity?.machineName, supplier);
+// The example definitions and supplier files by machineName, for checking
+// the hashes the example trust lists pin. Read only when a trust list is
+// checked, so the bin never reads examples/.
+let examples = null;
+function examplesByMachineName() {
+  if (examples) return examples;
+  examples = { definitions: new Map(), suppliers: new Map() };
+  for (const { file } of list("examples/definitions")) {
+    const definition = read(file);
+    examples.definitions.set(definition.identity?.machineName, definition);
+  }
+  for (const { file } of list("examples/suppliers")) {
+    const supplier = read(file);
+    examples.suppliers.set(supplier.identity?.machineName, supplier);
+  }
+  return examples;
 }
 
 // The URLs a definition says to call, which must all share one origin.
@@ -69,8 +79,9 @@ const originOf = (url) => {
   }
 };
 
-// Supplier rules a JSON schema can't express.
-function supplierProblems(supplier) {
+// Supplier rules a JSON schema can't express. Each problem is a string that
+// starts with the JSON pointer it is about.
+export function supplierProblems(supplier) {
   const problems = [];
   const ids = new Set();
   const origins = new Set();
@@ -100,8 +111,39 @@ function supplierProblems(supplier) {
   return problems;
 }
 
+// Checks one Waypoint definition or supplier file: its schema, picked by
+// its version field (waypointSupplier or waypoint), and for a supplier file
+// the rules a schema can't express. Reads nothing but the schemas and fetches nothing.
+// Returns { kind: "supplier" | "definition" | null, problems: string[] }.
+export function checkWaypointFile(value) {
+  const isObject =
+    value !== null && typeof value === "object" && !Array.isArray(value);
+  const kind = !isObject
+    ? null
+    : Object.hasOwn(value, "waypointSupplier")
+      ? "supplier"
+      : Object.hasOwn(value, "waypoint")
+        ? "definition"
+        : null;
+  if (!kind) {
+    return {
+      kind,
+      problems: [
+        "/ is neither a Waypoint definition (waypoint) nor a supplier file (waypointSupplier)",
+      ],
+    };
+  }
+  return {
+    kind,
+    problems: check(
+      value,
+      kind === "supplier" ? "waypoint-supplier" : "waypoint",
+    ),
+  };
+}
+
 // Returns the problems with one file, as plain strings.
-function check(name, value, schemaName) {
+function check(value, schemaName) {
   const id = schemas[schemaName];
   if (!id) {
     return [`no schema named ${schemaName}`];
@@ -129,12 +171,13 @@ function check(name, value, schemaName) {
       );
       return problems;
     }
+    const { definitions, suppliers } = examplesByMachineName();
     for (const entry of value.certify.entries) {
       const known =
         entry.type === "waypoint"
-          ? definitionsByMachineName.get(entry.machineName)
+          ? definitions.get(entry.machineName)
           : entry.type === "waypoint-supplier"
-            ? suppliersByMachineName.get(entry.machineName)
+            ? suppliers.get(entry.machineName)
             : null;
       if (known && entry.sha256 && definitionHash(known) !== entry.sha256) {
         problems.push(
@@ -153,9 +196,10 @@ function check(name, value, schemaName) {
     if (!good && problems.length === 0) {
       problems.push("signature does not match");
     }
+    const { definitions, suppliers } = examplesByMachineName();
     for (const entry of value.entries) {
       if (entry.supplier) {
-        const supplier = suppliersByMachineName.get(entry.supplier);
+        const supplier = suppliers.get(entry.supplier);
         if (
           supplier &&
           entry.sha256 &&
@@ -167,7 +211,7 @@ function check(name, value, schemaName) {
         }
         continue;
       }
-      const definition = definitionsByMachineName.get(entry.machineName);
+      const definition = definitions.get(entry.machineName);
       if (definition && definitionHash(definition) !== entry.sha256) {
         problems.push(
           `${entry.machineName}: sha256 does not match the definition`,
@@ -178,52 +222,66 @@ function check(name, value, schemaName) {
   return problems;
 }
 
-const schemaFor = (dir, name) =>
-  dir === "examples/definitions"
-    ? "waypoint"
-    : dir === "examples/suppliers"
-      ? "waypoint-supplier"
-      : dir === "examples/trust-lists"
-        ? "trust-list"
-        : name.split(".")[0];
+// The whole repository, when run as `node scripts/validate.mjs`.
+function main() {
+  const schemaFor = (dir, name) =>
+    dir === "examples/definitions"
+      ? "waypoint"
+      : dir === "examples/suppliers"
+        ? "waypoint-supplier"
+        : dir === "examples/trust-lists"
+          ? "trust-list"
+          : name.split(".")[0];
 
-let failed = 0;
-let passed = 0;
-for (const dir of [
-  "examples/definitions",
-  "examples/suppliers",
-  "examples/responses",
-  "examples/trust-lists",
-]) {
-  for (const { name, file } of list(dir)) {
-    const value = read(file);
-    const schemaName = schemaFor(dir, name);
-    const problems = check(
-      name,
-      value,
-      schemaName === "trust-list" && value.trustList === 2
-        ? "trust-list-2"
-        : schemaName,
-    );
-    if (problems.length) {
-      failed += 1;
-      console.error(`FAIL ${dir}/${name} should be valid:`);
-      for (const problem of problems) console.error(`  ${problem}`);
-    } else {
-      passed += 1;
-      console.log(`ok   ${dir}/${name}`);
+  let failed = 0;
+  let passed = 0;
+  for (const dir of [
+    "examples/definitions",
+    "examples/suppliers",
+    "examples/responses",
+    "examples/trust-lists",
+  ]) {
+    for (const { name, file } of list(dir)) {
+      const value = read(file);
+      const schemaName = schemaFor(dir, name);
+      const problems = check(
+        value,
+        schemaName === "trust-list" && value.trustList === 2
+          ? "trust-list-2"
+          : schemaName,
+      );
+      if (problems.length) {
+        failed += 1;
+        console.error(`FAIL ${dir}/${name} should be valid:`);
+        for (const problem of problems) console.error(`  ${problem}`);
+      } else {
+        passed += 1;
+        console.log(`ok   ${dir}/${name}`);
+      }
     }
   }
-}
-for (const { name, file } of list("tests/invalid")) {
-  const problems = check(name, read(file), name.split(".")[0]);
-  if (problems.length === 0) {
-    failed += 1;
-    console.error(`FAIL tests/invalid/${name} should be rejected`);
-  } else {
-    passed += 1;
-    console.log(`ok   tests/invalid/${name} rejected (${problems[0]})`);
+  for (const { name, file } of list("tests/invalid")) {
+    const problems = check(read(file), name.split(".")[0]);
+    if (problems.length === 0) {
+      failed += 1;
+      console.error(`FAIL tests/invalid/${name} should be rejected`);
+    } else {
+      passed += 1;
+      console.log(`ok   tests/invalid/${name} rejected (${problems[0]})`);
+    }
   }
+  console.log(`\n${passed} passed, ${failed} failed`);
+  process.exitCode = failed ? 1 : 0;
 }
-console.log(`\n${passed} passed, ${failed} failed`);
-process.exitCode = failed ? 1 : 0;
+
+const ranDirectly = (() => {
+  try {
+    return (
+      fs.realpathSync(process.argv[1] ?? "") ===
+      fs.realpathSync(fileURLToPath(import.meta.url))
+    );
+  } catch {
+    return false;
+  }
+})();
+if (ranDirectly) main();
