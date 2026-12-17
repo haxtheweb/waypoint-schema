@@ -47,7 +47,15 @@
         },
         "terms": { "$ref": "#/$defs/urlOrNull" },
         "privacy": { "$ref": "#/$defs/urlOrNull" },
-        "plans": { "$ref": "#/$defs/urlOrNull" }
+        "plans": { "$ref": "#/$defs/urlOrNull" },
+        "keys": {
+          "description": "The supplier's public Ed25519 keys, raw 32 bytes, base64url, spelled as in trust list version 2, so a list publisher can find them. Never trusted on their own: a key counts only when a trust list the install trusts pins it.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+        }
       }
     },
     "waypoints": {

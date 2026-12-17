@@ -3,12 +3,12 @@
   "now": "2027-01-10T00:00:00Z",
   "root": {
     "keys": {
-      "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020": "i4uTQBdfkk3fYkN4lH7JNP_SHNS60eaO03z-M8Axaxc"
+      "8a74ccf076b39616fca437641e7ef95749021166a6b806b108eb93e60b903d93": "iZy_mxUhBlY3aBYXNCJMi-ufHia1FsfiLPKp3nF4JBg"
     },
     "threshold": 1,
     "next": {
       "keys": {
-        "3be91dda5cce69f225ae342f634ffde152459fc9a4e39eca919569cea3539492": "0Pobd7vqvR1hUEQttSee-1gIkg81c29wnXM--__TguI"
+        "763ab6fe73d4c5d744b7ae7c98905d15b063e0b758bf2a2b1ab435bbba845080": "GshlG6_T_H1e0n9vcCKdOeGNKxIkk55D3A2wPwIbRvk"
       },
       "threshold": 1
     }
@@ -19,7 +19,7 @@
     "publisher": {
       "name": "Test Publisher",
       "machineName": "test.example.org",
-      "key": "2rrrgYmtEGRLoeAM8Gtsay_LVL8c5dIfyX8vYldxIwk"
+      "key": "U0M2MhOxdiKWYg_GdzPMqkjWKvKBMYqt82cqAPmJt0M"
     },
     "issued": "2027-01-04T00:00:00Z",
     "expires": "2027-01-18T00:00:00Z",

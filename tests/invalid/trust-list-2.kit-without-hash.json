@@ -13,32 +13,32 @@
     "version": 1,
     "expires": "2027-12-17T00:00:00Z",
     "keys": {
-      "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99": "KiGUXMM1xXjrDXY9YPdsrVJt1R8MocgkkN1bgYH5F6c"
+      "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487": "AfT47cVxM8K8OYXAbLRyexX6nQyZSxkdQKmrVEwat6o"
     },
     "roles": {
       "certify": {
         "keys": [
-          "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99"
+          "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487"
         ],
         "threshold": 1
       },
       "revoke": {
         "keys": [
-          "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99"
+          "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487"
         ],
         "threshold": 1
       },
       "timestamp": {
         "keys": [
-          "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99"
+          "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487"
         ],
         "threshold": 1
       }
     },
     "signatures": [
       {
-        "keyId": "8252252a29c36e1dde7e49a4ac4e1fc64c2188ea4f7bf4fc142f3de1a33cfe0d",
-        "sig": "vV2pnQynkRIGo5CXkFg1AEZ_Aq92nokcpDHSSM2jbNLJKDQ712HY09-8RQf7RfQJxJVTMirFX0h-VkhW2HBtAg"
+        "keyId": "7b965466212aed12611653766f1a702f60ba8715ccab0d90529a213ff3d513b5",
+        "sig": "DU1Hf5zh66gaAMJdQuuvpilBDv0nZxIoe5I4p0aVP-5R2GNyc4aJhxUdfQ-MWurN2PxBFBcXQvO1YWlOk7aeCw"
       }
     ]
   },
@@ -50,7 +50,7 @@
         "machineName": "kits.example.edu",
         "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
         "sha256": "9195e56fbfa7483d26158b8467eec5a084eaefd9efc89d52344047aea2ffd137",
-        "keys": ["9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"]
+        "keys": ["CSmZWgjTLcFmh8CAydSjqWFWWCXw-oJCEXO5_tidTgw"]
       },
       {
         "type": "kit",
@@ -62,7 +62,7 @@
         "type": "waypoint-supplier",
         "machineName": "sites.example.edu",
         "definition": "https://sites.example.edu/.well-known/waypoint-supplier.json",
-        "keys": ["RXnnwhDJPMvzLTCQLNYqCa5i5x3vFgHyGR-g06TtJ3U"]
+        "keys": ["I0rzwPbGpCrZbtJ3n5dkwfvAUDhB8z2WBx1L_1BPzm4"]
       },
       {
         "type": "waypoint",
@@ -75,12 +75,18 @@
         "machineName": "lite.example.org",
         "definition": "https://lite.example.org/.well-known/waypoint.json",
         "sha256": "1bc08aec2c34ddef31b5997d4953db4134c4552123d76dbf804be7a43ece57a5"
+      },
+      {
+        "type": "lab-supplier",
+        "machineName": "labs.example.edu",
+        "definition": "https://labs.example.edu/.well-known/lab-supplier.json",
+        "keys": ["psYI7Ci-yERWK8p-_Tx5MXzajA6uiSNaHnmkWxzeJHE"]
       }
     ],
     "signatures": [
       {
-        "keyId": "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99",
-        "sig": "e2FVk-Ux5HmkSGSHpz-cVMC7WxeY6MoeKta2H2DiA1-HHDk-Bz_SUJtZ8FoWN1ToEtTt1uYTJT8GM38AWSqBDg"
+        "keyId": "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487",
+        "sig": "6csA1HOQUu1MQXX4f-Z_sPFO0TcuOASAuQZc7EW-1Gg99r0Emlq0AnodnyJAz_FvVt_N3F3jzNn3FgtZ0527Dg"
       }
     ]
   },
@@ -92,19 +98,25 @@
         "sha256": "5237c26c29a4e49ffe5bdb734f52ce95fa35efc12e8ac75412f5081d602a4224",
         "reason": "policy",
         "note": "Recalled."
+      },
+      {
+        "type": "kit",
+        "sha256": "0ae8eaf5a2f83293cae2c69e99520d52f52dcd81a0146652dc8b8afa98609bc4",
+        "reason": "malicious",
+        "note": "Known to be malicious."
       }
     ],
     "signatures": [
       {
-        "keyId": "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99",
-        "sig": "4M4wqX9Solh_npx3HbMJKW-xgvBli8v7V5wxzf-M2QeLnzMFPErDDIMlAJoA0fCRqhKUYYWT134Vz_3hMyODBg"
+        "keyId": "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487",
+        "sig": "w_JvZ89l_fzv8WEZrAPGPCcbfloCSI2YiVH_r3eaK3U6egC65nDigSg6iIBVAZCMyuRMopU0FSh_-b4mNBE5BQ"
       }
     ]
   },
   "signatures": [
     {
-      "keyId": "c3364e44810766f6d9e7176ba3752b9de598826c35d59c2212d676897ecf1d99",
-      "sig": "8ibpaTS2rCUl-MQVoScaqm7bKZGY19Aad__Ux_xMYGXUSjfPSVnCYUCkNZVunM-8HSGuKH2DbvqUX1_FXhIIBQ"
+      "keyId": "016c4c15801c2798dfa9bc8703ef723cba7c49458dcc49e6d6caae77e5569487",
+      "sig": "ZiCRW6BYQ3CpBhPJ21gQ-pLnY6w3iQPr2MGUVVFbf0b_1oQC_z5gw-zSCpCc6gYDpy0iZpBBpCXmuNm0RjhGDw"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:haxtheweb:trust-list:2",
   "title": "Trust list, version 2",
-  "description": "One signed list of certified suppliers of every kind (Kits, plugins, themes, Waypoints, CDN settings), single Waypoints, HAX approved Kit hashes, and revocations. The same file is carried by kit-schema and waypoint-schema. The install's own root keys sign root; the keys root names sign certify, revoke and the whole list (timestamp). Each signature is Ed25519, base64url, over the RFC 8785 canonical JSON of { trustList: 2, publisher: <publisher.machineName>, role, signed }, where signed is the section without its signatures (for timestamp, the whole list without signatures and $schema).",
+  "description": "One signed list of certified suppliers of every kind (Kits, plugins, themes, Waypoints, labs, CDN settings), single Waypoints, HAX approved Kit hashes, and revocations. The same file is carried by kit-schema and waypoint-schema. The install's own root keys sign root; the keys root names sign certify, revoke and the whole list (timestamp). Each signature is Ed25519, base64url, over the RFC 8785 canonical JSON of { trustList: 2, publisher: <publisher.machineName>, role, signed }, where signed is the section without its signatures (for timestamp, the whole list without signatures and $schema).",
   "type": "object",
   "required": [
     "trustList",
@@ -270,6 +270,7 @@
             "plugin-supplier",
             "theme-supplier",
             "waypoint-supplier",
+            "lab-supplier",
             "cdn-supplier"
           ]
         },
@@ -277,7 +278,7 @@
           "$ref": "#/$defs/machineName"
         },
         "definition": {
-          "description": "Where the supplier's file is served (/.well-known/kit-supplier.json or /.well-known/waypoint-supplier.json). Certification covers that origin.",
+          "description": "Where the supplier's file is served (/.well-known/kit-supplier.json, /.well-known/waypoint-supplier.json or /.well-known/lab-supplier.json). Certification covers that origin.",
           "type": "string",
           "format": "uri"
         },
@@ -286,7 +287,7 @@
           "$ref": "#/$defs/sha256"
         },
         "keys": {
-          "description": "The supplier's pinned public keys. A key in the supplier's own file counts only if it is here.",
+          "description": "The supplier's pinned public keys. A key in the supplier's own file (identity.keys) counts only if it is here.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
@@ -309,7 +310,7 @@
           "if": {
             "properties": {
               "type": {
-                "enum": ["kit-supplier", "waypoint-supplier"]
+                "enum": ["kit-supplier", "waypoint-supplier", "lab-supplier"]
               }
             }
           },
@@ -431,6 +432,7 @@
                       "plugin-supplier",
                       "theme-supplier",
                       "waypoint-supplier",
+                      "lab-supplier",
                       "cdn-supplier"
                     ]
                   },
@@ -446,7 +448,7 @@
                 }
               },
               {
-                "description": "A Kit or Waypoint hash, recalled. Copies already in Workbenches lose their stamp.",
+                "description": "A Kit or Waypoint hash, recalled. Copies already in Workbenches lose their stamp. reason policy is a warning a super admin can override. reason malicious is a hard block with no override, on every install, and is never taken back.",
                 "type": "object",
                 "required": ["type", "sha256", "reason"],
                 "additionalProperties": false,
@@ -458,7 +460,7 @@
                     "$ref": "#/$defs/sha256"
                   },
                   "reason": {
-                    "const": "policy"
+                    "enum": ["policy", "malicious"]
                   },
                   "note": {
                     "$ref": "#/$defs/note"
