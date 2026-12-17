@@ -6,7 +6,9 @@
 // - a supplier file must also keep the rules a schema can't say: unique ids,
 //   every listed URL on one origin, and one sign-in for all its Waypoints;
 // - every trust list must also carry a good signature, and any entry whose
-//   definition is in examples/definitions/ must match its hash;
+//   definition is in examples/definitions/ must match its hash (a version 2
+//   list is checked against the test-only example root in
+//   tests/trust-vectors/keys.json);
 // - every file under tests/invalid/ must be rejected.
 //
 // Exits non-zero on any problem. `npm test` runs this.
@@ -16,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { definitionHash, verifyTrustList } from "./canonical.mjs";
+import { verify as verifyTrustList2 } from "./verify-trust-list.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -112,6 +115,34 @@ function check(name, value, schemaName) {
   if (schemaName === "waypoint-supplier" && problems.length === 0) {
     problems.push(...supplierProblems(value));
   }
+  if (schemaName === "trust-list-2" && problems.length === 0) {
+    const { exampleRoot } = read(
+      path.join(root, "tests/trust-vectors/keys.json"),
+    );
+    const result = verifyTrustList2(value, {
+      root: exampleRoot,
+      now: value.issued,
+    });
+    if (!result.ok) {
+      problems.push(
+        `refused: ${result.error}${result.role ? ` (${result.role})` : ""}`,
+      );
+      return problems;
+    }
+    for (const entry of value.certify.entries) {
+      const known =
+        entry.type === "waypoint"
+          ? definitionsByMachineName.get(entry.machineName)
+          : entry.type === "waypoint-supplier"
+            ? suppliersByMachineName.get(entry.machineName)
+            : null;
+      if (known && entry.sha256 && definitionHash(known) !== entry.sha256) {
+        problems.push(
+          `${entry.machineName}: sha256 does not match the definition`,
+        );
+      }
+    }
+  }
   if (schemaName === "trust-list" && problems.length === 0) {
     let good = false;
     try {
@@ -165,7 +196,15 @@ for (const dir of [
   "examples/trust-lists",
 ]) {
   for (const { name, file } of list(dir)) {
-    const problems = check(name, read(file), schemaFor(dir, name));
+    const value = read(file);
+    const schemaName = schemaFor(dir, name);
+    const problems = check(
+      name,
+      value,
+      schemaName === "trust-list" && value.trustList === 2
+        ? "trust-list-2"
+        : schemaName,
+    );
     if (problems.length) {
       failed += 1;
       console.error(`FAIL ${dir}/${name} should be valid:`);

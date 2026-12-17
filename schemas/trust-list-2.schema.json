@@ -1,0 +1,477 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:haxtheweb:trust-list:2",
+  "title": "Trust list, version 2",
+  "description": "One signed list of certified suppliers of every kind (Kits, plugins, themes, Waypoints, CDN settings), single Waypoints, HAX approved Kit hashes, and revocations. The same file is carried by kit-schema and waypoint-schema. The install's own root keys sign root; the keys root names sign certify, revoke and the whole list (timestamp). Each signature is Ed25519, base64url, over the RFC 8785 canonical JSON of { trustList: 2, publisher: <publisher.machineName>, role, signed }, where signed is the section without its signatures (for timestamp, the whole list without signatures and $schema).",
+  "type": "object",
+  "required": [
+    "trustList",
+    "publisher",
+    "version",
+    "issued",
+    "expires",
+    "root",
+    "certify",
+    "revoke",
+    "signatures"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "trustList": {
+      "const": 2
+    },
+    "publisher": {
+      "description": "Who publishes the list. It carries no key: the keys that check a list come from the install, never from the list.",
+      "type": "object",
+      "required": ["name", "machineName"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "machineName": {
+          "$ref": "#/$defs/machineName"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "version": {
+      "description": "The list's version. It only goes up: a Workbench refuses a lower one, or the same one with different contents.",
+      "$ref": "#/$defs/version"
+    },
+    "issued": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires": {
+      "description": "After this time the list can't be checked. The timestamp role re-signs it on a short cycle.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "root": {
+      "$ref": "#/$defs/rootSection"
+    },
+    "takeover": {
+      "$ref": "#/$defs/takeoverSection"
+    },
+    "certify": {
+      "$ref": "#/$defs/certifySection"
+    },
+    "revoke": {
+      "$ref": "#/$defs/revokeSection"
+    },
+    "signatures": {
+      "description": "The timestamp role's signatures over the whole list.",
+      "$ref": "#/$defs/signatures"
+    }
+  },
+  "$defs": {
+    "machineName": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "key": {
+      "description": "Ed25519 public key, raw 32 bytes, base64url.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "keyId": {
+      "description": "SHA-256, hex, of the raw 32-byte public key. A Workbench works it out from the key and never takes it on trust.",
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "note": {
+      "description": "Plain words for the admin who sees it. Text only.",
+      "type": "string",
+      "maxLength": 500
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["keyId", "sig"],
+        "additionalProperties": false,
+        "properties": {
+          "keyId": {
+            "$ref": "#/$defs/keyId"
+          },
+          "sig": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          }
+        }
+      }
+    },
+    "keyMap": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/keyId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/key"
+      }
+    },
+    "keySet": {
+      "type": "object",
+      "required": ["keys", "threshold"],
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/keyId"
+          }
+        },
+        "threshold": {
+          "description": "How many different keys of this role must sign. Never more than the keys listed.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "rootConfig": {
+      "description": "A root as an install holds it: the keys, how many must sign, and the separately held next keys that can only take over.",
+      "type": "object",
+      "required": ["keys", "threshold", "next"],
+      "additionalProperties": false,
+      "properties": {
+        "keys": {
+          "$ref": "#/$defs/keyMap"
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "next": {
+          "type": "object",
+          "required": ["keys", "threshold"],
+          "additionalProperties": false,
+          "properties": {
+            "keys": {
+              "$ref": "#/$defs/keyMap"
+            },
+            "threshold": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "rootSection": {
+      "description": "The delegation, signed by the install's root keys: which online keys hold the certify, revoke and timestamp roles. In v1 one online key may hold all three.",
+      "type": "object",
+      "required": ["version", "expires", "keys", "roles", "signatures"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "expires": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "keys": {
+          "$ref": "#/$defs/keyMap"
+        },
+        "roles": {
+          "type": "object",
+          "required": ["certify", "revoke", "timestamp"],
+          "additionalProperties": false,
+          "properties": {
+            "certify": {
+              "$ref": "#/$defs/keySet"
+            },
+            "revoke": {
+              "$ref": "#/$defs/keySet"
+            },
+            "timestamp": {
+              "$ref": "#/$defs/keySet"
+            }
+          }
+        },
+        "signatures": {
+          "$ref": "#/$defs/signatures"
+        }
+      }
+    },
+    "takeoverSection": {
+      "description": "Retires the install's current root and names a new one. Only the current root's next keys can sign it; the current root's own keys never count.",
+      "type": "object",
+      "required": ["root", "signatures"],
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "$ref": "#/$defs/rootConfig"
+        },
+        "signatures": {
+          "$ref": "#/$defs/signatures"
+        }
+      }
+    },
+    "certifySection": {
+      "type": "object",
+      "required": ["version", "entries", "signatures"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/supplierEntry"
+              },
+              {
+                "$ref": "#/$defs/waypointEntry"
+              },
+              {
+                "$ref": "#/$defs/kitEntry"
+              }
+            ]
+          }
+        },
+        "signatures": {
+          "$ref": "#/$defs/signatures"
+        }
+      }
+    },
+    "supplierEntry": {
+      "description": "A certified supplier of one kind. Certifying a supplier means trusting its pinned keys: what it signs shows as from a certified supplier, and the install still chooses what to turn on. A supplier that serves several kinds has one entry per kind.",
+      "type": "object",
+      "required": ["type", "machineName", "keys"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "kit-supplier",
+            "plugin-supplier",
+            "theme-supplier",
+            "waypoint-supplier",
+            "cdn-supplier"
+          ]
+        },
+        "machineName": {
+          "$ref": "#/$defs/machineName"
+        },
+        "definition": {
+          "description": "Where the supplier's file is served (/.well-known/kit-supplier.json or /.well-known/waypoint-supplier.json). Certification covers that origin.",
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "description": "Optional pin: SHA-256 of the supplier file's RFC 8785 canonical JSON, hex.",
+          "$ref": "#/$defs/sha256"
+        },
+        "keys": {
+          "description": "The supplier's pinned public keys. A key in the supplier's own file counts only if it is here.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        },
+        "origins": {
+          "description": "Kit suppliers only: other origins where its hosted Kits run, pinned to this supplier. The definition's own origin is always included.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^https://[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?(:[0-9]{1,5})?$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["kit-supplier", "waypoint-supplier"]
+              }
+            }
+          },
+          "then": {
+            "required": ["definition"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "not": {
+                  "const": "kit-supplier"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["origins"]
+            }
+          }
+        }
+      ]
+    },
+    "waypointEntry": {
+      "description": "One certified Waypoint, pinned by the hash of its definition, as in version 1.",
+      "type": "object",
+      "required": ["type", "machineName", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "waypoint"
+        },
+        "machineName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition": {
+          "description": "Where the definition is served. Leave out for adapters shipped inside HAX.",
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "description": "SHA-256 of the definition's RFC 8785 canonical JSON, hex.",
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "kitEntry": {
+      "description": "A file Kit a person at HAX reviewed and approved: HAX approved for this exact hash only. A changed pack has a new hash.",
+      "type": "object",
+      "required": ["type", "supplier", "id", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "kit"
+        },
+        "supplier": {
+          "description": "The machineName of the kit-supplier entry whose key signs the pack.",
+          "$ref": "#/$defs/machineName"
+        },
+        "id": {
+          "description": "The Kit's id in its supplier's kits list.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "description": "SHA-256, hex, of the pack file's bytes exactly as downloaded. Checked before anything is unpacked or parsed.",
+          "$ref": "#/$defs/sha256"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "revokeSection": {
+      "type": "object",
+      "required": ["version", "entries", "signatures"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "description": "A key. reason compromise is a hard block on everything the key signed, on every install, with no override. A compromise revocation is never taken back.",
+                "type": "object",
+                "required": ["type", "key", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "key"
+                  },
+                  "key": {
+                    "$ref": "#/$defs/key"
+                  },
+                  "reason": {
+                    "enum": ["compromise", "policy"]
+                  },
+                  "note": {
+                    "$ref": "#/$defs/note"
+                  }
+                }
+              },
+              {
+                "description": "A supplier's certification, for one kind. A warning a super admin can override, each override logged.",
+                "type": "object",
+                "required": ["type", "machineName", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "kit-supplier",
+                      "plugin-supplier",
+                      "theme-supplier",
+                      "waypoint-supplier",
+                      "cdn-supplier"
+                    ]
+                  },
+                  "machineName": {
+                    "$ref": "#/$defs/machineName"
+                  },
+                  "reason": {
+                    "const": "policy"
+                  },
+                  "note": {
+                    "$ref": "#/$defs/note"
+                  }
+                }
+              },
+              {
+                "description": "A Kit or Waypoint hash, recalled. Copies already in Workbenches lose their stamp.",
+                "type": "object",
+                "required": ["type", "sha256", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": ["kit", "waypoint"]
+                  },
+                  "sha256": {
+                    "$ref": "#/$defs/sha256"
+                  },
+                  "reason": {
+                    "const": "policy"
+                  },
+                  "note": {
+                    "$ref": "#/$defs/note"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "signatures": {
+          "$ref": "#/$defs/signatures"
+        }
+      }
+    }
+  }
+}

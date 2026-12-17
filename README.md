@@ -8,9 +8,10 @@
 The Waypoint spec, its JSON schemas and example definitions. A Waypoint is any place a HAX site can go: somewhere that signs people in, stores a copy, or publishes the site live. GitHub, Google Drive, Surge, a HAXcms install, a campus host and "this computer" are all Waypoints, and a Waypoint supplier is whoever offers one or more of them. With this spec anyone can run their own, and any HAX can connect to it.
 
 - **[SPEC.md](SPEC.md)**: the spec, version 1.
-- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier file served at `/.well-known/waypoint-supplier.json`, each Waypoint definition in it, every API response, and trust lists.
-- **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, Surge through HAX's bridge, GitHub, Google Drive, this computer), API responses and a signed trust list.
+- **[schemas/](schemas/)**: JSON Schema (2020-12) for the supplier file served at `/.well-known/waypoint-supplier.json`, each Waypoint definition in it, every API response, and trust lists (versions 1 and 2).
+- **[examples/](examples/)**: definitions (a launch-only campus host, a hosted HAXcms, Surge through HAX's bridge, GitHub, Google Drive, this computer), API responses and signed trust lists (versions 1 and 2, signed with throwaway keys).
 - **[tests/invalid/](tests/invalid/)**: definitions and responses the schemas must reject.
+- **[tests/trust-vectors/](tests/trust-vectors/)**: trust list version 2 test vectors, the same in kit-schema and waypoint-schema, for the Node and PHP backends and Make to check against.
 - **[tests/conformance/](tests/conformance/)**: a suite that checks a live Waypoint over HTTP (`npm run conformance -- --url https://<host>`).
 
 ## The short version
@@ -46,7 +47,7 @@ openssl genpkey -algorithm ed25519 -out key.pem
 node scripts/sign-trust-list.mjs my-list.json key.pem sites.example.edu=path/to/definition.json
 ```
 
-This sets the publisher key, refreshes each named entry's hash and signs the list. Keep `key.pem` out of the repository. The example list in `examples/trust-lists/` was signed with a throwaway key.
+For a version 1 list this sets the publisher key, refreshes each named entry's hash and signs the list. For a version 2 list it signs the roles the key holds: `--role root` for the offline root, and by default `certify`, `revoke` and `timestamp` for the online key. Keep `key.pem` out of the repository. The example lists in `examples/trust-lists/` were signed with throwaway keys.
 
 ## Install and releases
 

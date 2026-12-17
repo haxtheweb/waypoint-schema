@@ -1,0 +1,151 @@
+{
+  "description": "An older list served after a newer one.",
+  "now": "2027-01-10T00:00:00Z",
+  "root": {
+    "keys": {
+      "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020": "i4uTQBdfkk3fYkN4lH7JNP_SHNS60eaO03z-M8Axaxc"
+    },
+    "threshold": 1,
+    "next": {
+      "keys": {
+        "3be91dda5cce69f225ae342f634ffde152459fc9a4e39eca919569cea3539492": "0Pobd7vqvR1hUEQttSee-1gIkg81c29wnXM--__TguI"
+      },
+      "threshold": 1
+    }
+  },
+  "state": {
+    "version": 2,
+    "sha256": "bd588cfb28a85a6ff0a98ed5186f76df8e06cca5185488fd67596fc7092ca91e",
+    "root": {
+      "version": 1,
+      "sha256": "4ccc7af013b5c0a05d4f093e19e8bfb8dcf40141bbf9e97588990438c5e4e780"
+    },
+    "certify": {
+      "version": 2,
+      "sha256": "90b5855090efb0aec6c6c073cda655019fed2c493343ba2ba0e5221f855a0b38"
+    },
+    "revoke": {
+      "version": 1,
+      "sha256": "a6a20076da005b27c9afc3a5d5b2457798c0ac817d1abc38b2fee4398ac3f133"
+    },
+    "compromised": []
+  },
+  "list": {
+    "trustList": 2,
+    "publisher": {
+      "name": "Test Publisher",
+      "machineName": "test.example.org"
+    },
+    "version": 1,
+    "issued": "2027-01-04T00:00:00Z",
+    "expires": "2027-01-18T00:00:00Z",
+    "root": {
+      "version": 1,
+      "expires": "2028-01-01T00:00:00Z",
+      "keys": {
+        "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25": "2rrrgYmtEGRLoeAM8Gtsay_LVL8c5dIfyX8vYldxIwk"
+      },
+      "roles": {
+        "certify": {
+          "keys": [
+            "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25"
+          ],
+          "threshold": 1
+        },
+        "revoke": {
+          "keys": [
+            "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25"
+          ],
+          "threshold": 1
+        },
+        "timestamp": {
+          "keys": [
+            "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25"
+          ],
+          "threshold": 1
+        }
+      },
+      "signatures": [
+        {
+          "keyId": "3a444ffba9bf989b7be1981c1c03d820a11dc14cecf534c4e94717f02db62020",
+          "sig": "fXQydI1MIHRSEoCW0Tf5Ul-TBjGknpYwz3NGuF9RqrgVLnPuLD7Mx1ElHWWkrbvg-luZfbNj3KH5QPyskp4jBA"
+        }
+      ]
+    },
+    "certify": {
+      "version": 1,
+      "entries": [
+        {
+          "type": "kit-supplier",
+          "machineName": "kits.example.edu",
+          "definition": "https://kits.example.edu/.well-known/kit-supplier.json",
+          "keys": ["9-YwDn7HPNviWcyJ2-419QlwQz0PmA5tQLWEBg0W-Ak"],
+          "origins": ["https://lab.example.edu"]
+        },
+        {
+          "type": "kit",
+          "supplier": "kits.example.edu",
+          "id": "intro-course",
+          "name": "Intro course",
+          "sha256": "cb32eca86853f4f3ac32daaed7a4a1ba5c223c1ccc30a676c62cfedecb4877cf"
+        },
+        {
+          "type": "kit",
+          "supplier": "kits.example.edu",
+          "id": "old-lab",
+          "sha256": "5237c26c29a4e49ffe5bdb734f52ce95fa35efc12e8ac75412f5081d602a4224"
+        },
+        {
+          "type": "waypoint-supplier",
+          "machineName": "sites.example.edu",
+          "definition": "https://sites.example.edu/.well-known/waypoint-supplier.json",
+          "keys": ["RXnnwhDJPMvzLTCQLNYqCa5i5x3vFgHyGR-g06TtJ3U"]
+        },
+        {
+          "type": "theme-supplier",
+          "machineName": "themes.example.edu",
+          "keys": ["8l7SllQ4_PM7UBrjGeT_Ej5QBp6EpliUPJYv7raDOUc"]
+        },
+        {
+          "type": "kit-supplier",
+          "machineName": "stolen.example.edu",
+          "definition": "https://stolen.example.edu/.well-known/kit-supplier.json",
+          "keys": ["spo4Z2Iq7Ev1kilz_9f4mF7T1lGZCuCwLMrOWYspiwU"]
+        },
+        {
+          "type": "waypoint",
+          "machineName": "sites.example.edu",
+          "definition": "https://sites.example.edu/.well-known/waypoint.json",
+          "sha256": "a9ee43d5a0901fef67a645fee159809b4c6ec731783a22b002b65c1fd199695a"
+        }
+      ],
+      "signatures": [
+        {
+          "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
+          "sig": "vwTlq9jc50UM9sHAjjkriE91O0uZoPDQonSzReb_ftO8EBg7g0IYd3fkphIZZLuUw8Gn3lOvt-ykf_jhYmfFDQ"
+        }
+      ]
+    },
+    "revoke": {
+      "version": 1,
+      "entries": [],
+      "signatures": [
+        {
+          "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
+          "sig": "nUGsuduirtTLDLrmWRW8r-wvEK0Knl9Gz2W8hajvkxuurBRBcYnbIYVZoCLWW3Vh1X26SEdAEfjhwshnndYwAA"
+        }
+      ]
+    },
+    "signatures": [
+      {
+        "keyId": "cee59547c359a106f93718f614d78d73b868d16edd31f36059281f6e76adda25",
+        "sig": "ffn-t2F4kw4kUgV-7aqxuxx3NmdVq5dmqvWmBDVPx86GhtIC1Fcbf0OUj5mjwoJVc1E1UZObofapyW3gvWelAg"
+      }
+    ]
+  },
+  "expect": {
+    "ok": false,
+    "error": "rollback",
+    "role": "timestamp"
+  }
+}
