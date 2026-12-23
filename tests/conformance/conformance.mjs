@@ -77,10 +77,21 @@ function filesUnder(dir, prefix = "") {
 }
 
 // The fixture site as a site archive (site.json at its root).
-export function siteArchive(dir = path.join(here, "fixtures", "site")) {
+// `more` adds files: { "path/in/site": "text" }.
+export function siteArchive(
+  dir = path.join(here, "fixtures", "site"),
+  more = {},
+) {
   const parts = [];
-  for (const { name, file } of filesUnder(dir)) {
-    const data = fs.readFileSync(file);
+  const files = filesUnder(dir)
+    .map(({ name, file }) => ({ name, data: fs.readFileSync(file) }))
+    .concat(
+      Object.entries(more).map(([name, text]) => ({
+        name,
+        data: Buffer.from(text, "utf8"),
+      })),
+    );
+  for (const { name, data } of files) {
     parts.push(tarHeader(name, data.length), data);
     const pad = (512 - (data.length % 512)) % 512;
     if (pad) parts.push(Buffer.alloc(pad));
@@ -245,6 +256,10 @@ export async function runConformance(options) {
   };
   const auth = (pass) => (pass ? { authorization: `Bearer ${pass}` } : {});
   const available = (name) => isAvailable(state.definition, name);
+  const offered = () =>
+    available("liveRuntime")
+      ? state.definition.capabilities.liveRuntime.plugins || []
+      : [];
   const supplierWaypoints = () =>
     Array.isArray(state.supplier?.waypoints)
       ? state.supplier.waypoints.filter((w) => w && typeof w === "object")
@@ -269,6 +284,10 @@ export async function runConformance(options) {
       if (need === "token" && !token)
         return "needs a token that may launch the site (--token)";
       if (need === "site" && !site) return "needs a site name (--site)";
+      if (need === "origin" && !origin)
+        return "needs a website the host answers (--origin)";
+      if (need === "plugins" && !offered().length)
+        return "the definition lists no liveRuntime.plugins";
     }
     return null;
   }
@@ -523,6 +542,83 @@ export async function runConformance(options) {
       return [
         `answered ${got.status}; expected 200 and the job, or a readable 4xx for a job that has ended`,
       ];
+    },
+    async "plugins.header-allowed"() {
+      const got = await request(
+        fill(state.definition.endpoints.broadcast, { name: site }),
+        {
+          method: "OPTIONS",
+          headers: {
+            "access-control-request-method": "POST",
+            "access-control-request-headers": `authorization,content-type,idempotency-key,${expect.pluginsHeader}`,
+          },
+        },
+      );
+      const allowed = String(
+        got.headers.get("access-control-allow-headers") || "",
+      )
+        .toLowerCase()
+        .split(",")
+        .map((name) => name.trim());
+      const problems = [];
+      if (got.status < 200 || got.status > 299)
+        problems.push(`the preflight answered ${got.status}`);
+      // "*" doesn't cover a request with credentials, so it has to be named
+      if (!allowed.includes(expect.pluginsHeader))
+        problems.push(
+          `Access-Control-Allow-Headers is "${allowed.join(", ")}", without ${expect.pluginsHeader}`,
+        );
+      return problems;
+    },
+    async "plugins.only-what-was-asked"() {
+      const sent = await request(
+        fill(state.definition.endpoints.broadcast, { name: site }),
+        {
+          method: "POST",
+          headers: {
+            ...auth(token),
+            "content-type": expect.archiveType,
+            "idempotency-key": `conformance-${crypto.randomBytes(12).toString("hex")}`,
+            [expect.pluginsHeader]: expect.missingPlugin,
+          },
+          // the site had every offered plugin on; the header asks for none
+          body: siteArchive(undefined, {
+            "_config/plugins/enabled.json": JSON.stringify({
+              schemaVersion: 1,
+              enabled: offered(),
+            }),
+          }),
+        },
+      );
+      if (sent.status !== 202) return [`answered ${sent.status}, not 202`];
+      let shape = check("job", sent.body);
+      if (shape.length) return shape;
+      let job = sent.body.job;
+      const started = Date.now();
+      while (!expect.endStates.includes(job.state)) {
+        if (Date.now() - started > timeoutMs)
+          return [`still ${job.state} after ${timeoutMs / 1000} s`];
+        await new Promise((resolve) => setTimeout(resolve, pollMs));
+        const got = await request(
+          fill(state.definition.endpoints.jobs, { id: job.id }),
+          { headers: auth(token) },
+        );
+        shape = check("job", got.body);
+        if (shape.length) return shape;
+        job = got.body.job;
+      }
+      if (job.state !== "done")
+        return [`ended ${job.state}${job.error ? `: ${job.error}` : ""}`];
+      const plugins = job.result.plugins;
+      if (!plugins) return ["the done job's result has no plugins"];
+      const problems = [];
+      if (!plugins.skipped.some((entry) => entry.id === expect.missingPlugin))
+        problems.push(`${expect.missingPlugin} is not in skipped`);
+      if (plugins.enabled.length)
+        problems.push(
+          `turned on without asking: ${plugins.enabled.join(", ")}`,
+        );
+      return problems;
     },
   };
 

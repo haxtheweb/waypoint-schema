@@ -16,7 +16,9 @@
     },
     "endStates": ["done", "failed", "cancelled"],
     "missingJobId": "conformance-no-such-job",
-    "supplierWellKnown": "/.well-known/waypoint-supplier.json"
+    "supplierWellKnown": "/.well-known/waypoint-supplier.json",
+    "pluginsHeader": "hax-plugins",
+    "missingPlugin": "conformance-no-such-plugin"
   },
   "cases": [
     {
@@ -125,6 +127,18 @@
       "title": "POST endpoints.cancel answers the job, or a readable 4xx error for a job that has already ended",
       "spec": "SPEC.md#calls",
       "needs": ["broadcast", "token", "site"]
+    },
+    {
+      "id": "plugins.header-allowed",
+      "title": "A preflight for endpoints.broadcast allows the HAX-Plugins header",
+      "spec": "SPEC.md#plugins-on-a-launch",
+      "needs": ["broadcast", "plugins", "site", "origin"]
+    },
+    {
+      "id": "plugins.only-what-was-asked",
+      "title": "A launch asking for a plugin the host doesn't have still goes live and says it was skipped, and the plugins named only in the archive are not turned on",
+      "spec": "SPEC.md#plugins-on-a-launch",
+      "needs": ["broadcast", "plugins", "token", "site"]
     }
   ]
 }

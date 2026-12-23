@@ -76,7 +76,7 @@ Each capability is an object with `available` and, where it applies, its paramet
 | `privateBroadcast` | `methods`: `password`, `identity-provider`, `network` | Publish to a restricted audience, and how the host restricts it.                                                                                                               |
 | `visitorSignIn`    | `methods`: `password`, `identity-provider`            | A public site where visitors may sign in without having to, for example so their progress is kept.                                                                             |
 | `syndicate`        | `targets`: `name`, `owner`, `url`, `takeDown`         | Every launch here is also copied by the host to each target listed.                                                                                                            |
-| `liveRuntime`      | `runtimes`: `nodejs`, `php`                           | Runs live code and plugins, not only static files.                                                                                                                             |
+| `liveRuntime`      | `runtimes`: `nodejs`, `php`; `plugins`                | Runs live code and plugins, not only static files. `plugins` lists the ones a launched site can turn on.                                                                       |
 | `addresses`        | `modes`: see below                                    | How a launched site gets its address.                                                                                                                                          |
 | `takeDown`         | `level`: `self-serve`, `by-request`, `permanent`      | Who can take a launched site down.                                                                                                                                             |
 
@@ -87,6 +87,7 @@ Rules:
 - **Launching needs an address and a take-down level.** When `broadcast` is available, `addresses` and `takeDown` are required. When it isn't, `addresses`, `takeDown`, and an available `preview`, `privateBroadcast`, `visitorSignIn`, `syndicate` or `liveRuntime` **must not** be declared.
 - **Preview has its own endpoint.** When `preview` is available, `endpoints.preview` is required; when it isn't, it **must not** be listed.
 - **Live runtime names its runtimes.** A Workbench **must not** send a site whose plugins need a runtime the Waypoint doesn't list. A Waypoint with `liveRuntime` is in the higher security tier: it runs code that came with the site.
+- **Live runtime says which plugins it offers.** `plugins` lists the ids of the plugins the host has and lets a launched site turn on. It is optional: left out, the host doesn't say, and a Workbench **must not** promise a plugin there; an empty list means none. The capabilities check **may** list a different set for the account. See [Plugins on a launch](#plugins-on-a-launch).
 - **Continuous means it can be wired.** A Workbench **may** send to a Waypoint automatically on every save (see [Wiring](#wiring)) only when its `beam` or `broadcast` declares `continuous`. Anything else is sent only when a person asks.
 - **Syndication is declared, not hidden.** A host with `syndicate` copies a launch only to the targets it lists, and a Workbench shows every target before launch. The take-down level shown is the weakest among the Waypoint's own and its targets', so a target that keeps copies for good shows the launch as `permanent`. The canonical address is set by the Workbench in the site before it is sent; the host **must** carry it unchanged onto every copy and **must not** replace it with one of its own. A syndicating launch's job result lists every address reached in `urls`.
 - **Everyday staging is a shared Workbench,** a private space where a group works on a site before launching it. `preview` is only for hosts that can't be represented by a Workbench.
@@ -282,20 +283,20 @@ OAuth 2.0 authorization code with PKCE (`S256`), as a public client with no secr
 
 ### Calls
 
-| Call                       | Request                                                         | Answer                                                                  |
-| -------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `GET connect.capabilities` |                                                                 | [capabilities check](schemas/capabilities-check.schema.json)            |
-| `GET connect.account`      |                                                                 | [account](schemas/account.schema.json): the account's sites             |
-| `POST connect.sites`       | `{ "name": "<site>" }` to set a name aside                      | 202 and a [job](schemas/job.schema.json) of kind `reserve`              |
-| `GET endpoints.site`       |                                                                 | [site](schemas/site.schema.json): its status and address                |
-| `DELETE endpoints.site`    | Only when `takeDown.level` is `self-serve`                      | 202 and a job of kind `take-down`                                       |
-| `POST endpoints.beams`     | A site archive                                                  | 202 and a job of kind `beam`; its result names the stored copy (`beam`) |
-| `GET endpoints.beams`      |                                                                 | [stored copies](schemas/beams.schema.json), newest first                |
-| `GET endpoints.beam`       |                                                                 | The stored copy as a site archive                                       |
-| `POST endpoints.broadcast` | A site archive, or `{ "beam": "<id>" }` to launch a stored copy | 202 and a job of kind `broadcast`; its result has the site's `url`      |
-| `POST endpoints.preview`   | An archive, or `{ "beam": "<id>" }` for a stored copy           | 202 and a job of kind `preview`; its result has `url` and `expires`     |
-| `GET endpoints.jobs`       |                                                                 | The job                                                                 |
-| `POST endpoints.cancel`    |                                                                 | The job, `cancelled` once it stops                                      |
+| Call                       | Request                                                                                      | Answer                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `GET connect.capabilities` |                                                                                              | [capabilities check](schemas/capabilities-check.schema.json)            |
+| `GET connect.account`      |                                                                                              | [account](schemas/account.schema.json): the account's sites             |
+| `POST connect.sites`       | `{ "name": "<site>" }` to set a name aside                                                   | 202 and a [job](schemas/job.schema.json) of kind `reserve`              |
+| `GET endpoints.site`       |                                                                                              | [site](schemas/site.schema.json): its status and address                |
+| `DELETE endpoints.site`    | Only when `takeDown.level` is `self-serve`                                                   | 202 and a job of kind `take-down`                                       |
+| `POST endpoints.beams`     | A site archive                                                                               | 202 and a job of kind `beam`; its result names the stored copy (`beam`) |
+| `GET endpoints.beams`      |                                                                                              | [stored copies](schemas/beams.schema.json), newest first                |
+| `GET endpoints.beam`       |                                                                                              | The stored copy as a site archive                                       |
+| `POST endpoints.broadcast` | A site archive, or `{ "beam": "<id>" }` to launch a stored copy; `HAX-Plugins` where offered | 202 and a job of kind `broadcast`; its result has the site's `url`      |
+| `POST endpoints.preview`   | An archive, or `{ "beam": "<id>" }` for a stored copy                                        | 202 and a job of kind `preview`; its result has `url` and `expires`     |
+| `GET endpoints.jobs`       |                                                                                              | The job                                                                 |
+| `POST endpoints.cancel`    |                                                                                              | The job, `cancelled` once it stops                                      |
 
 - A **site archive** is a gzip-compressed tar (`Content-Type: application/gzip`) of a HAX site folder, with `site.json` at its root.
 - `POST` calls that send a site **should** carry an `Idempotency-Key` header; a host **must** treat a repeated key for the same account as the same request.
@@ -309,6 +310,27 @@ OAuth 2.0 authorization code with PKCE (`S256`), as a public client with no secr
 
   Job kinds stay the ones listed here. A Workbench that has its own jobs (downloads, PDFs) keeps those kinds to itself.
 
+### Plugins on a launch
+
+A site can use plugins that need a server, such as comments or a poll. Set up in a Workbench where nobody else can reach them, they start working when the site is launched to a host that runs them. The site archive names the plugins the site had on, in its public `_config/plugins/enabled.json` ([plugin spec](https://github.com/haxtheweb/haxcms-plugins), A site's own plugin list). That list is a record of where the site came from, not a request: turning one on takes the person's agreement for this launch.
+
+- **The Workbench asks.** Before launching to a Waypoint that lists `liveRuntime.plugins` (the account's list from the capabilities check, when it gives one), a Workbench offers the plugins the site uses that are on the list, and says which aren't.
+- **What the person agrees to goes in a header.** `POST endpoints.broadcast` **may** carry `HAX-Plugins`: the agreed ids, separated by commas, at most 50. It works the same for an archive and for a stored copy.
+
+  ```http
+  POST /api/v1/sites/my-course/broadcast
+  Authorization: Bearer <token>
+  Content-Type: application/gzip
+  Idempotency-Key: 5f0c…
+  HAX-Plugins: comments, quick-poll
+  ```
+
+- **Only to a host that takes it.** A Workbench **must not** send the header to a Waypoint that doesn't list `plugins`: a browser would refuse the whole launch. A host that lists them **must** allow `HAX-Plugins` in `Access-Control-Allow-Headers` when it answers a preflight for `endpoints.broadcast`.
+- **The host decides.** It **must** check each id again against what it offers this account, and turn it on through its own normal way of turning on a plugin, with every rule that applies there. It **must not** install one it doesn't have, and **must not** turn one on because the archive's list names it. A host that runs each launched site as its own single-site HAXcms, which acts on that list by itself, **must** first cut the list down to the plugins that were asked for or are already on for the site there.
+- **A launch only adds.** A plugin the header leaves out keeps the state it has on the host, so launching again never turns off what someone turned on there, and never turns back on what they turned off unless the header names it.
+- **Not without a person.** An automatic send (`continuous`) **must not** carry the header.
+- **The job says what came of it.** `result.plugins` puts every id asked for in `enabled` or `skipped`, with a `reason`: `not-offered` or `refused`. `waiting` names the enabled ones that need a setting on the host before they do anything, since settings and secrets never travel with a site. A plugin that can't be turned on **must not** fail the launch.
+
 ## Security invariants
 
 What every native Waypoint keeps true:
@@ -318,6 +340,7 @@ What every native Waypoint keeps true:
 - **One origin.** Every URL a definition lists is on the origin its supplier file is served from.
 - **Nothing goes where it wasn't declared.** A host copies a site only to the syndication targets its definition lists, and a Workbench uses a Waypoint only as its approved supplier file describes it.
 - **Nothing is served as it arrived.** Every archive is checked against the HAX site schema (JSON Outline Schema) and sanitized before it is stored or built, custom themes included. Limits are enforced by the host, not only checked by the Workbench.
+- **A plugin is turned on only when a person asked for it.** For a launch, that is `HAX-Plugins`; the list inside a site archive never turns one on.
 - **Live code is a higher tier.** A host with `liveRuntime` runs code that came with a site and **must** isolate each site from the others and from the host.
 
 ## Versioning
