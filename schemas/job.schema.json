@@ -106,6 +106,45 @@
                   }
                 }
               }
+            },
+            "plugins": {
+              "description": "What came of the plugins a launch asked for in HAX-Plugins. Every id asked for is in enabled or skipped. waiting names the enabled ones that do nothing until a setting is filled in on the host.",
+              "type": "object",
+              "required": ["enabled", "skipped"],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "$ref": "#/$defs/pluginIds"
+                },
+                "waiting": {
+                  "$ref": "#/$defs/pluginIds"
+                },
+                "skipped": {
+                  "type": "array",
+                  "maxItems": 50,
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "reason"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "description": "not-offered: this host doesn't offer it to this account. refused: it is offered, and couldn't be turned on for this site.",
+                        "enum": ["not-offered", "refused"]
+                      },
+                      "message": {
+                        "description": "Optional. Why, in plain words a person can be shown.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         },
@@ -164,6 +203,18 @@
           }
         }
       ]
+    }
+  },
+  "$defs": {
+    "pluginIds": {
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+      }
     }
   }
 }

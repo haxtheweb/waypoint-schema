@@ -1,0 +1,81 @@
+{
+  "$schema": "../../schemas/waypoint.schema.json",
+  "waypoint": 1,
+  "kind": "native",
+  "identity": {
+    "name": "Sample Hosted HAXcms",
+    "machineName": "hosted.example.edu",
+    "description": "A hosted HAXcms that runs plugins. It lists the ones a launched site can turn on, so people know before launching.",
+    "icon": null,
+    "owner": "Sample Campus",
+    "author": null,
+    "url": "https://hosted.example.edu/",
+    "terms": "https://hosted.example.edu/terms",
+    "privacy": "https://hosted.example.edu/privacy",
+    "plans": null
+  },
+  "capabilities": {
+    "authenticate": {
+      "available": true,
+      "methods": ["oauth2-pkce"]
+    },
+    "beam": {
+      "available": true,
+      "versioned": true
+    },
+    "broadcast": {
+      "available": true
+    },
+    "preview": {
+      "available": false
+    },
+    "privateBroadcast": {
+      "available": true,
+      "methods": ["identity-provider"]
+    },
+    "liveRuntime": {
+      "available": false,
+      "plugins": ["comments"]
+    },
+    "addresses": {
+      "modes": ["namespaced-name"]
+    },
+    "takeDown": {
+      "level": "self-serve"
+    }
+  },
+  "build": {
+    "isolated": false
+  },
+  "limits": {
+    "tier": null,
+    "siteBytes": 104857600,
+    "fileBytes": 26214400,
+    "pages": null,
+    "sites": 5
+  },
+  "dataLocation": ["US"],
+  "visitorTracking": {
+    "tracks": false
+  },
+  "cost": "free",
+  "status": {
+    "health": "https://hosted.example.edu/healthz",
+    "page": null
+  },
+  "connect": {
+    "authorize": "https://hosted.example.edu/connect/authorize",
+    "token": "https://hosted.example.edu/connect/token",
+    "capabilities": "https://hosted.example.edu/api/v1/account/capabilities",
+    "account": "https://hosted.example.edu/api/v1/account",
+    "sites": "https://hosted.example.edu/api/v1/account/sites"
+  },
+  "endpoints": {
+    "site": "https://hosted.example.edu/api/v1/sites/{name}",
+    "beams": "https://hosted.example.edu/api/v1/sites/{name}/beams",
+    "beam": "https://hosted.example.edu/api/v1/sites/{name}/beams/{beam}",
+    "broadcast": "https://hosted.example.edu/api/v1/sites/{name}/broadcast",
+    "jobs": "https://hosted.example.edu/api/v1/jobs/{id}",
+    "cancel": "https://hosted.example.edu/api/v1/jobs/{id}/cancel"
+  }
+}

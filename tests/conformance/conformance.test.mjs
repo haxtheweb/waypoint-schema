@@ -9,6 +9,7 @@ import { runConformance, siteArchive, cases } from "./conformance.mjs";
 
 const TOKEN = "test-token";
 const PASS = "test-connect-token";
+const PLUGINS = ["comments", "quick-poll"];
 
 // A fake native Waypoint. `faults` turns one behaviour wrong at a time.
 async function fakeHost(faults = {}) {
@@ -48,6 +49,15 @@ async function fakeHost(faults = {}) {
     const broadcast = url.pathname.match(
       /^\/api\/v1\/sites\/([a-z0-9-]+)\/broadcast$/,
     );
+    if (broadcast && req.method === "OPTIONS") {
+      res.writeHead(204, {
+        "access-control-allow-origin": req.headers.origin || "",
+        "access-control-allow-headers":
+          "Authorization, Content-Type, Idempotency-Key" +
+          (faults.noPluginsHeader ? "" : ", HAX-Plugins"),
+      });
+      return res.end();
+    }
     if (broadcast && req.method === "POST") {
       if (!authorized) return send(401, { error: "Missing token" });
       const chunks = [];
@@ -60,7 +70,30 @@ async function fakeHost(faults = {}) {
       if (key && keys.has(key) && !faults.ignoreKey)
         return send(202, { job: view(jobs.get(keys.get(key))) });
       const id = `job-${next++}`;
-      jobs.set(id, { id, site: broadcast[1], polls: 0 });
+      const asked = String(req.headers["hax-plugins"] || "")
+        .split(",")
+        .map((name) => name.trim())
+        .filter(Boolean);
+      jobs.set(id, {
+        id,
+        site: broadcast[1],
+        polls: 0,
+        plugins: asked.length
+          ? {
+              enabled: asked
+                .filter((name) => PLUGINS.includes(name))
+                .concat(
+                  faults.trustsArchive &&
+                    tar.includes(Buffer.from("enabled.json"))
+                    ? PLUGINS
+                    : [],
+                ),
+              skipped: asked
+                .filter((name) => !PLUGINS.includes(name))
+                .map((name) => ({ id: name, reason: "not-offered" })),
+            }
+          : null,
+      });
       if (key) keys.set(key, id);
       return send(202, { job: view(jobs.get(id)) });
     }
@@ -97,6 +130,7 @@ async function fakeHost(faults = {}) {
           site: entry.site,
           url: `${origin.replace("127.0.0.1", "localhost")}/`,
         };
+    if (entry.plugins && !faults.silentPlugins) result.plugins = entry.plugins;
     return { ...base, state: "done", step: null, result, error: null };
   }
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -118,6 +152,11 @@ function definition(origin, faults) {
       broadcast: { available: true },
       addresses: { modes: ["requested-name"] },
       takeDown: { level: "by-request" },
+      liveRuntime: {
+        available: true,
+        runtimes: ["nodejs"],
+        ...(faults.noPlugins ? {} : { plugins: PLUGINS }),
+      },
     },
     dataLocation: ["US"],
     visitorTracking: { tracks: false },
@@ -160,6 +199,7 @@ function supplier(origin, faults) {
   archive.capabilities.broadcast = { available: false };
   delete archive.capabilities.addresses;
   delete archive.capabilities.takeDown;
+  delete archive.capabilities.liveRuntime;
   archive.capabilities.beam = { available: true, versioned: true };
   if (faults.supplierCrossOrigin)
     archive.endpoints.jobs = "https://elsewhere.example/api/v1/jobs/{id}";
@@ -188,6 +228,7 @@ async function run(faults, extra = {}) {
       token: TOKEN,
       connectToken: PASS,
       site: "my-site",
+      origin: "https://workbench.example",
       allowHttpLocalhost: true,
       pollMs: 1,
       timeoutMs: 5000,
@@ -234,6 +275,15 @@ test("without a token, site or connected account, those cases are skipped, never
     assert.ok(results[id].detail[0].startsWith("needs"), id);
   }
   assert.equal(results["definition.valid"].status, "pass");
+});
+
+test("a host that lists no plugins skips the plugin cases", async () => {
+  const results = await run({ noPlugins: true });
+  for (const id of ["plugins.header-allowed", "plugins.only-what-was-asked"]) {
+    assert.equal(results[id].status, "skip", id);
+    assert.match(results[id].detail[0], /lists no liveRuntime.plugins/);
+  }
+  assert.equal(results["broadcast.launched"].status, "pass");
 });
 
 test("plain http is refused unless --allow-http-localhost", async () => {
@@ -300,6 +350,9 @@ const broken = [
   ["ignoreKey", "broadcast.idempotent"],
   ["goesBack", "broadcast.job-states"],
   ["noUrl", "broadcast.launched"],
+  ["noPluginsHeader", "plugins.header-allowed"],
+  ["silentPlugins", "plugins.only-what-was-asked"],
+  ["trustsArchive", "plugins.only-what-was-asked"],
 ];
 for (const [fault, id] of broken) {
   test(`a host with ${fault} fails ${id}`, async () => {

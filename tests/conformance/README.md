@@ -25,24 +25,28 @@ The cases and what they expect are in [`cases.json`](cases.json); [`conformance.
 
 ## Cases
 
-| Case                      | Checks                                                                                                      |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `supplier.served`         | Served at `/.well-known/waypoint-supplier.json` as `application/json` with `Access-Control-Allow-Origin: *` |
-| `supplier.valid`          | Valid against `schemas/waypoint-supplier.schema.json`                                                       |
-| `supplier.names`          | Each Waypoint's `id` is unique                                                                              |
-| `supplier.one-origin`     | Every URL any Waypoint lists is on the supplier file's origin                                               |
-| `supplier.one-sign-in`    | Every Waypoint that signs in with `oauth2-pkce` lists the same `authorize` and `token`                      |
-| `supplier.each-waypoint`  | Each Waypoint uses https and declares capabilities that match its endpoints                                 |
-| `definition.served`       | Served at `/.well-known/waypoint.json` as `application/json` with `Access-Control-Allow-Origin: *`          |
-| `definition.valid`        | Valid against `schemas/waypoint.schema.json`                                                                |
-| `definition.https`        | Every URL is https, plain http only on this computer                                                        |
-| `definition.same-origin`  | Every URL in `connect`, `status` and `endpoints` is on the definition's origin                              |
-| `health.answers`          | `status.health` answers 200 with a health body                                                              |
-| `capabilities.consistent` | Capabilities match the endpoints and `connect` listed                                                       |
-| `capabilities.check`      | `GET connect.capabilities` answers a capabilities check                                                     |
-| `errors.readable`         | An unknown job answers 4xx with `{ "error": "<reason>" }`                                                   |
-| `broadcast.accepted`      | A site archive with an `Idempotency-Key` answers 202 and a `broadcast` job                                  |
-| `broadcast.idempotent`    | The same key answers the same job                                                                           |
-| `broadcast.job-states`    | Each job answer is valid, and its state only moves forward to an end                                        |
-| `broadcast.launched`      | The job ends `done` with the site's `url` in its result                                                     |
-| `cancel.answers`          | Cancel answers the job, or a readable 4xx for a job that has ended                                          |
+| Case                          | Checks                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `supplier.served`             | Served at `/.well-known/waypoint-supplier.json` as `application/json` with `Access-Control-Allow-Origin: *`           |
+| `supplier.valid`              | Valid against `schemas/waypoint-supplier.schema.json`                                                                 |
+| `supplier.names`              | Each Waypoint's `id` is unique                                                                                        |
+| `supplier.one-origin`         | Every URL any Waypoint lists is on the supplier file's origin                                                         |
+| `supplier.one-sign-in`        | Every Waypoint that signs in with `oauth2-pkce` lists the same `authorize` and `token`                                |
+| `supplier.each-waypoint`      | Each Waypoint uses https and declares capabilities that match its endpoints                                           |
+| `definition.served`           | Served at `/.well-known/waypoint.json` as `application/json` with `Access-Control-Allow-Origin: *`                    |
+| `definition.valid`            | Valid against `schemas/waypoint.schema.json`                                                                          |
+| `definition.https`            | Every URL is https, plain http only on this computer                                                                  |
+| `definition.same-origin`      | Every URL in `connect`, `status` and `endpoints` is on the definition's origin                                        |
+| `health.answers`              | `status.health` answers 200 with a health body                                                                        |
+| `capabilities.consistent`     | Capabilities match the endpoints and `connect` listed                                                                 |
+| `capabilities.check`          | `GET connect.capabilities` answers a capabilities check                                                               |
+| `errors.readable`             | An unknown job answers 4xx with `{ "error": "<reason>" }`                                                             |
+| `broadcast.accepted`          | A site archive with an `Idempotency-Key` answers 202 and a `broadcast` job                                            |
+| `broadcast.idempotent`        | The same key answers the same job                                                                                     |
+| `broadcast.job-states`        | Each job answer is valid, and its state only moves forward to an end                                                  |
+| `broadcast.launched`          | The job ends `done` with the site's `url` in its result                                                               |
+| `cancel.answers`              | Cancel answers the job, or a readable 4xx for a job that has ended                                                    |
+| `plugins.header-allowed`      | A preflight for a launch allows `HAX-Plugins` (needs `--origin`)                                                      |
+| `plugins.only-what-was-asked` | Asking for a plugin the host doesn't have still launches and is reported, and the archive's own list turns nothing on |
+
+The two plugin cases run only on a host that lists `liveRuntime.plugins`. The second relaunches the site once more; it asks for a plugin that doesn't exist, so on a host that follows the spec it changes no plugin.

@@ -1,0 +1,15 @@
+{
+  "tier": "Student",
+  "limits": {
+    "siteBytes": 52428800,
+    "sites": 3,
+    "sitesUsed": 0
+  },
+  "capabilities": {
+    "liveRuntime": {
+      "available": true,
+      "runtimes": ["php"],
+      "plugins": ["glossary", "quick-poll"]
+    }
+  }
+}

@@ -739,6 +739,17 @@
               "items": {
                 "enum": ["nodejs", "php"]
               }
+            },
+            "plugins": {
+              "description": "Optional. The ids of the plugins this host has and lets a launched site turn on. Left out, the host doesn't say; an empty list means none. A host that lists this takes the HAX-Plugins header on a launch.",
+              "type": "array",
+              "maxItems": 500,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              }
             }
           },
           "additionalProperties": false,
@@ -755,6 +766,11 @@
               "runtimes": {
                 "minItems": 1
               }
+            }
+          },
+          "else": {
+            "properties": {
+              "plugins": false
             }
           }
         },

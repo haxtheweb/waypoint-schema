@@ -1,0 +1,29 @@
+{
+  "job": {
+    "id": "p1l2u3g4",
+    "kind": "broadcast",
+    "site": "my-course",
+    "state": "done",
+    "step": null,
+    "progress": [
+      "Checking and sanitizing the upload",
+      "Building",
+      "Turning on plugins",
+      "Live"
+    ],
+    "result": {
+      "site": "my-course",
+      "url": "https://my-course.hosted.example.edu/",
+      "live": true,
+      "plugins": {
+        "enabled": [],
+        "skipped": [
+          {
+            "id": "comments"
+          }
+        ]
+      }
+    },
+    "error": null
+  }
+}
